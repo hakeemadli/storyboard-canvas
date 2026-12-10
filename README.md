@@ -7,7 +7,7 @@ A portable, JSON-powered visual storyboard planner for video projects. Open `ind
 - Open `index.html` and load a project with **Open JSON**, or start from the bundled Moonward example.
 - Set the project format to size scene preview frames, including `16:9` landscape and `9:16` portrait.
 - Drag cards to arrange them; use the inspector to edit details and image references.
-- Use **＋** on a node to insert a scene after it, or **×** to delete that scene.
+- Use **＋** to the right of a node to insert a scene after it, or **×** above-left to delete that scene.
 - Use **Save JSON** to download a portable project.
 
 See [`USER-GUIDE.md`](USER-GUIDE.md) for the schema, image portability, and agent handoff workflow.

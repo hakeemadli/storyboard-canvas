@@ -4,7 +4,7 @@ Frameboard is a lightweight storyboard canvas for video projects. The project is
 
 ![Frameboard storyboard canvas showing scene nodes, image reference, and project inspector](assets/frameboard-canvas.png)
 
-*Example board shown in landscape format. Use each node’s **＋** control to insert a scene after it, or **×** to delete it.*
+*Example board shown in landscape format. **×** sits just above-left of a node; **＋** sits to its right and inserts the next scene.*
 
 ## Start
 
@@ -20,7 +20,7 @@ You can also open `example-project.json` directly with **Open JSON**. No build s
 - Drag a scene card to arrange it; its position is saved in project JSON.
 - Drag empty canvas space to pan, scroll to zoom, or use the bottom-right controls.
 - Select a card to edit its title, order, duration, shot type, visuals, audio, and notes.
-- Each scene node has a **＋** action to insert a scene after it and a **×** action to delete it. Inserting renumbers later scenes and shifts overlapping nodes to make room; deleting asks for confirmation.
+- Each scene node has a **＋** action centered just to its right to insert a scene after it, and a **×** action just above-left to delete it. Inserting renumbers later scenes and shifts overlapping nodes to make room; deleting asks for confirmation.
 - Add a scene image reference by entering an image URL or uploading an image. The reference appears on the scene card.
 - Uploaded images are embedded as data URIs in the project JSON (maximum 4 MB per image). URLs stay as URLs and require network access when viewed.
 - Add useful alt text and a caption so agents understand why the image is included.

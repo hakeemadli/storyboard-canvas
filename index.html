@@ -153,7 +153,7 @@
         const ratioHeight = match ? Number(match[2]) : 9;
         CARD_W = ratioWidth < ratioHeight ? 190 : 226;
         THUMB_H = (CARD_W - 2) * ratioHeight / ratioWidth;
-        CARD_H = THUMB_H + 132;
+        CARD_H = THUMB_H + 100;
         if (projectData.canvas) {
           projectData.canvas.cardWidth = CARD_W;
           projectData.canvas.cardHeight = CARD_H;
@@ -263,11 +263,11 @@
             card.select(".time-pill").attr("x", CARD_W - 60).attr("y", 12);
             card.select(".time-text").attr("x", CARD_W - 37).attr("y", 25);
             card.select(".add-after")
-              .attr("transform", `translate(${CARD_W - 60},${CARD_H - 27})`)
+              .attr("transform", `translate(${CARD_W + 20},${CARD_H / 2 - 10})`)
               .attr("aria-label", `Add scene after ${d.title}`)
               .attr("title", `Add scene after ${d.title}`);
             card.select(".delete-node")
-              .attr("transform", `translate(${CARD_W - 32},${CARD_H - 27})`)
+              .attr("transform", "translate(-20,-16)")
               .attr("aria-label", `Delete ${d.title}`)
               .attr("title", `Delete ${d.title}`);
             const image = d3.select(this).select(".ref-image");
@@ -508,8 +508,8 @@
       function fitCanvas() {
         if (!projectData.scenes.length) { svg.transition().duration(250).call(zoomBehavior.transform, d3.zoomIdentity); return; }
         const w = svg.node().clientWidth, h = svg.node().clientHeight;
-        const minX = d3.min(projectData.scenes, d => d.position.x), minY = d3.min(projectData.scenes, d => d.position.y);
-        const maxX = d3.max(projectData.scenes, d => d.position.x + CARD_W), maxY = d3.max(projectData.scenes, d => d.position.y + CARD_H);
+        const minX = d3.min(projectData.scenes, d => d.position.x - 22), minY = d3.min(projectData.scenes, d => d.position.y - 18);
+        const maxX = d3.max(projectData.scenes, d => d.position.x + CARD_W + 42), maxY = d3.max(projectData.scenes, d => d.position.y + CARD_H);
         const scale = Math.min(1, (w - 90) / (maxX - minX), (h - 100) / (maxY - minY));
         const tx = (w - (maxX + minX) * scale) / 2, ty = (h - (maxY + minY) * scale) / 2;
         svg.transition().duration(300).call(zoomBehavior.transform, d3.zoomIdentity.translate(tx, ty).scale(Math.max(.2, scale)));
