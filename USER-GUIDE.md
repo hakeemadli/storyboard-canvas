@@ -2,6 +2,10 @@
 
 Frameboard is a lightweight storyboard canvas for video projects. The project is ordinary, readable JSON, so it can move between folders, computers, and agent sessions without a database or account.
 
+![Frameboard storyboard canvas showing scene nodes, image reference, and project inspector](assets/frameboard-canvas.png)
+
+*Example board shown in landscape format. Use each node’s **＋** control to insert a scene after it, or **×** to delete it.*
+
 ## Start
 
 1. Open `index.html` in a modern browser while online (D3.js is loaded from jsDelivr).
@@ -16,10 +20,11 @@ You can also open `example-project.json` directly with **Open JSON**. No build s
 - Drag a scene card to arrange it; its position is saved in project JSON.
 - Drag empty canvas space to pan, scroll to zoom, or use the bottom-right controls.
 - Select a card to edit its title, order, duration, shot type, visuals, audio, and notes.
+- Each scene node has a **＋** action to insert a scene after it and a **×** action to delete it. Inserting renumbers later scenes and shifts overlapping nodes to make room; deleting asks for confirmation.
 - Add a scene image reference by entering an image URL or uploading an image. The reference appears on the scene card.
 - Uploaded images are embedded as data URIs in the project JSON (maximum 4 MB per image). URLs stay as URLs and require network access when viewed.
 - Add useful alt text and a caption so agents understand why the image is included.
-- **＋ Scene** creates a scene. Select it and use **Delete scene** to remove it.
+- The top-bar **＋ Scene** creates a scene at the end. The inspector also includes a **Delete scene** action for the selected scene.
 - Select the project background (or close the scene editor) to edit project metadata.
 - Scene connectors follow scene number order. Scene start times and total runtime are calculated from durations.
 - Project **Format** controls the preview frame and scene-node size. `16:9` creates landscape preview frames; `9:16` creates portrait frames. Other ratio formats such as `1:1` and `4:3` are sized to that ratio too. Images are center-cropped to fill the frame, and node decorations resize with the frame; changing format preserves scene positions, and **Fit canvas** reframes the board.
