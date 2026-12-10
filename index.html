@@ -49,10 +49,13 @@
     .card .time-pill { fill: #2c3337; }
     .card .time-text { fill: #dbe1e4; font-size: 9px; }
     .node-action { cursor: pointer; }
-    .node-action rect { fill: #293136; stroke: #48545a; stroke-width: 1; }
-    .node-action:hover rect, .node-action:focus rect { fill: #3c474d; stroke: var(--accent); }
-    .node-action.delete-node:hover rect, .node-action.delete-node:focus rect { fill: #482e30; stroke: #ff8585; }
-    .node-action text { fill: #f2f3f4; font-size: 13px; font-weight: 800; text-anchor: middle; pointer-events: none; }
+    .node-action.add-after rect { fill: var(--accent); stroke: #a5cb52; stroke-width: 1; }
+    .node-action.add-after text { fill: #18200f; }
+    .node-action.add-after:hover rect, .node-action.add-after:focus rect { fill: #dcff9a; stroke: #f3ffd8; }
+    .node-action.delete-node rect { fill: #3d2528; stroke: #74434a; stroke-width: 1; }
+    .node-action.delete-node text { fill: #ffc1c4; }
+    .node-action.delete-node:hover rect, .node-action.delete-node:focus rect { fill: #632d33; stroke: #ff8585; }
+    .node-action text { font-size: 13px; font-weight: 800; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
     .stage-hint { position: absolute; bottom: 14px; left: 16px; font-size: 11px; color: #8d979d; pointer-events: none; }
     .zoom-controls { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 6px; }
     .zoom-controls button { width: 34px; height: 34px; padding: 0; font-size: 17px; }
@@ -238,11 +241,11 @@
         entered.append("text").attr("class", "time-text").attr("text-anchor", "middle");
         entered.append("text").attr("class", "meta").attr("x", 14);
         const addControl = entered.append("g").attr("class", "node-action add-after").attr("role", "button").attr("tabindex", 0);
-        addControl.append("rect").attr("width", 22).attr("height", 20).attr("rx", 5);
-        addControl.append("text").text("+");
+        addControl.append("rect").attr("width", 28).attr("height", 22).attr("rx", 11);
+        addControl.append("text").attr("x", 14).attr("y", 11).text("+");
         const deleteControl = entered.append("g").attr("class", "node-action delete-node").attr("role", "button").attr("tabindex", 0);
-        deleteControl.append("rect").attr("width", 22).attr("height", 20).attr("rx", 5);
-        deleteControl.append("text").text("×");
+        deleteControl.append("rect").attr("width", 22).attr("height", 22).attr("rx", 6);
+        deleteControl.append("text").attr("x", 11).attr("y", 11).text("×");
         const merged = entered.merge(cards).classed("selected", d => d.id === selectedId)
           .attr("data-scene-id", d => d.id)
           .attr("transform", d => `translate(${d.position.x},${d.position.y})`)
@@ -263,7 +266,7 @@
             card.select(".time-pill").attr("x", CARD_W - 60).attr("y", 12);
             card.select(".time-text").attr("x", CARD_W - 37).attr("y", 25);
             card.select(".add-after")
-              .attr("transform", `translate(${CARD_W + 20},${CARD_H / 2 - 10})`)
+              .attr("transform", `translate(${CARD_W + 18},${CARD_H / 2 - 11})`)
               .attr("aria-label", `Add scene after ${d.title}`)
               .attr("title", `Add scene after ${d.title}`);
             card.select(".delete-node")
@@ -509,7 +512,7 @@
         if (!projectData.scenes.length) { svg.transition().duration(250).call(zoomBehavior.transform, d3.zoomIdentity); return; }
         const w = svg.node().clientWidth, h = svg.node().clientHeight;
         const minX = d3.min(projectData.scenes, d => d.position.x - 22), minY = d3.min(projectData.scenes, d => d.position.y - 18);
-        const maxX = d3.max(projectData.scenes, d => d.position.x + CARD_W + 42), maxY = d3.max(projectData.scenes, d => d.position.y + CARD_H);
+        const maxX = d3.max(projectData.scenes, d => d.position.x + CARD_W + 46), maxY = d3.max(projectData.scenes, d => d.position.y + CARD_H);
         const scale = Math.min(1, (w - 90) / (maxX - minX), (h - 100) / (maxY - minY));
         const tx = (w - (maxX + minX) * scale) / 2, ty = (h - (maxY + minY) * scale) / 2;
         svg.transition().duration(300).call(zoomBehavior.transform, d3.zoomIdentity.translate(tx, ty).scale(Math.max(.2, scale)));
