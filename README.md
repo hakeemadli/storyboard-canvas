@@ -1,0 +1,20 @@
+# Frameboard — Storyboard Canvas
+
+A portable, JSON-powered visual storyboard planner for video projects. Open `index.html` in a modern browser to arrange scenes, add image references, and edit shot, timing, visual, audio, and production notes.
+
+## Use it
+
+- Open `index.html` and load a project with **Open JSON**, or start from the bundled Moonward example.
+- Set the project format to size scene preview frames, including `16:9` landscape and `9:16` portrait.
+- Drag cards to arrange them; use the inspector to edit details and image references.
+- Use **Save JSON** to download a portable project.
+
+See [`USER-GUIDE.md`](USER-GUIDE.md) for the schema, image portability, and agent handoff workflow.
+
+## OpenCode skill
+
+The project skill is in [`.opencode/skills/storyboard-canvas/SKILL.md`](.opencode/skills/storyboard-canvas/SKILL.md). OpenCode can discover it when working in this repository. To install it globally, copy that skill directory to `~/.config/opencode/skills/storyboard-canvas/`.
+
+## Requirements
+
+No build step or server is required. D3.js is loaded from jsDelivr, so the page needs an internet connection. Uploaded images are embedded in project JSON; external image URLs remain external.

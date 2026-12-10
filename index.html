@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Frameboard — Storyboard Canvas</title>
+  <meta name="description" content="A portable JSON-powered canvas for planning video storyboards.">
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101214; --panel: #171a1d; --panel-2: #1e2226; --line: #30363b;
+      --text: #f2f3f4; --muted: #9ca4aa; --accent: #c6f36b; --blue: #86c9ff;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+    button, input, textarea, select { font: inherit; }
+    button { color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 11px; cursor: pointer; }
+    button:hover { border-color: #69737a; background: #272d31; }
+    button.primary { background: var(--accent); color: #151811; border-color: var(--accent); font-weight: 700; }
+    button.danger:hover { border-color: #ff7474; color: #ff9b9b; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .topbar { height: 64px; display: flex; align-items: center; gap: 14px; padding: 0 20px; border-bottom: 1px solid var(--line); background: #141719; }
+    .brand { font-weight: 800; letter-spacing: -.04em; font-size: 18px; white-space: nowrap; }
+    .brand span { color: var(--accent); }
+    .project-name { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .toolbar { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+    .toolbar button { font-size: 12px; }
+    #file-input { display: none; }
+    .layout { height: calc(100vh - 64px); min-height: 540px; display: grid; grid-template-columns: minmax(0, 1fr) 310px; }
+    .stage { min-width: 0; position: relative; overflow: hidden; background-color: #111416;
+      background-image: radial-gradient(#30363a 1px, transparent 1px); background-size: 24px 24px; }
+    #canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+    .links path { fill: none; stroke: #59636a; stroke-width: 2; stroke-dasharray: 5 6; }
+    .card { cursor: grab; }
+    .card:active { cursor: grabbing; }
+    .card-bg { fill: #1b2023; stroke: #41494f; stroke-width: 1.4; }
+    .card.selected .card-bg { stroke: var(--accent); stroke-width: 2.5; }
+    .card .thumb { fill: #2d3940; }
+    .card .thumb.accent-1 { fill: #344a48; }
+    .card .thumb.accent-2 { fill: #49413d; }
+    .card .thumb.accent-3 { fill: #3d3d54; }
+    .card .image-shade { fill: #090d0f; opacity: .32; pointer-events: none; }
+    .card .scene-label { fill: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+    .card .title { fill: #f5f6f7; font-size: 14px; font-weight: 700; }
+    .card .description { fill: #aeb7bc; font-size: 10px; }
+    .card .meta { fill: #bbc3c8; font-size: 10px; }
+    .card .time-pill { fill: #2c3337; }
+    .card .time-text { fill: #dbe1e4; font-size: 9px; }
+    .stage-hint { position: absolute; bottom: 14px; left: 16px; font-size: 11px; color: #8d979d; pointer-events: none; }
+    .zoom-controls { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 6px; }
+    .zoom-controls button { width: 34px; height: 34px; padding: 0; font-size: 17px; }
+    .inspector { overflow: auto; border-left: 1px solid var(--line); background: var(--panel); padding: 20px 18px; }
+    .inspector-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    h1 { font-size: 15px; margin: 0; }
+    .eyebrow { color: var(--muted); text-transform: uppercase; font-size: 10px; letter-spacing: .12em; font-weight: 700; }
+    .field { display: block; margin: 14px 0; }
+    .field > span { display: block; color: #b5bdc2; font-size: 11px; margin-bottom: 6px; }
+    .field input, .field textarea, .field select { width: 100%; padding: 9px 10px; border: 1px solid #363e43; border-radius: 7px; background: #111416; color: var(--text); outline: none; }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: #a5d45a; }
+    .field textarea { min-height: 72px; resize: vertical; line-height: 1.45; }
+    .field textarea.tall { min-height: 108px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .empty { color: var(--muted); font-size: 13px; line-height: 1.6; padding: 10px 0; }
+    .inspector-actions { display: flex; justify-content: space-between; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .status { color: var(--muted); font-size: 11px; min-height: 16px; margin-top: 12px; }
+    .help { color: #879198; font-size: 11px; line-height: 1.55; margin-top: 20px; }
+    @media (max-width: 760px) {
+      .topbar { padding: 0 12px; gap: 9px; }
+      .toolbar { gap: 5px; }
+      .toolbar button { padding: 7px; font-size: 11px; }
+      .layout { grid-template-columns: 1fr; grid-template-rows: minmax(320px, 1fr) auto; height: auto; min-height: calc(100vh - 64px); }
+      .stage { min-height: 48vh; }
+      .inspector { border-left: 0; border-top: 1px solid var(--line); max-height: 46vh; }
+      .project-name { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">FRAME<span>BOARD</span></div>
+    <div class="project-name" id="project-name">Untitled storyboard</div>
+    <div class="toolbar">
+      <button id="open-button" title="Open a storyboard JSON file">Open JSON</button>
+      <button id="example-button" title="Load the bundled example">Example</button>
+      <button id="add-button" class="primary">＋ Scene</button>
+      <button id="save-button" title="Download current project JSON">Save JSON</button>
+      <input id="file-input" type="file" accept=".json,application/json">
+    </div>
+  </header>
+  <main class="layout">
+    <section class="stage" aria-label="Storyboard canvas">
+      <svg id="canvas" role="img" aria-label="Drag and arrange storyboard scenes">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#59636a"></path></marker>
+          <clipPath id="thumb-clip"><rect x="1" y="1" width="224" height="126" rx="11"></rect></clipPath>
+        </defs>
+        <g class="viewport"><g class="links"></g><g class="cards"></g></g>
+      </svg>
+      <div class="stage-hint">Drag cards to arrange · scroll to zoom · drag empty space to pan</div>
+      <div class="zoom-controls"><button id="zoom-out" aria-label="Zoom out">−</button><button id="zoom-fit" aria-label="Fit canvas">⌂</button><button id="zoom-in" aria-label="Zoom in">＋</button></div>
+    </section>
+    <aside class="inspector">
+      <div id="inspector-content"></div>
+      <div id="status" class="status" aria-live="polite"></div>
+    </aside>
+  </main>
+  <script id="example-data" type="application/json">
+  {
+    "schemaVersion": 1,
+    "project": {
+      "id": "moonward-trailer",
+      "title": "Moonward — Launch Teaser",
+      "format": "16:9",
+      "frameRate": 24,
+      "description": "A 30-second teaser for a quiet journey to the moon."
+    },
+    "canvas": { "cardWidth": 226, "cardHeight": 226, "gap": 66, "previewRatio": "16:9" },
+    "scenes": [
+      { "id": "scene-01", "number": 1, "title": "A quiet signal", "durationSec": 4, "shot": "Wide establishing shot", "visual": "A lone observatory sits beneath a deep blue night sky. One small window flickers on.", "image": { "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 300'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop stop-color='%23101d36'/%3E%3Cstop offset='1' stop-color='%23384c59'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='300' fill='url(%23s)'/%3E%3Ccircle cx='600' cy='86' r='42' fill='%23e2e4c9'/%3E%3Cpath d='M0 245 Q180 210 350 250 T800 230 V300 H0' fill='%23131920'/%3E%3Cpath d='M170 248v-54h78v54m-92 0h106m-65-54v-24h31v24' fill='%23222b31' stroke='%238d9e9d' stroke-width='4'/%3E%3Crect x='200' y='214' width='16' height='20' fill='%23f5c86a'/%3E%3C/svg%3E", "alt": "A small observatory beneath a pale moon in a deep blue night sky.", "caption": "Mood and lighting reference: cool night tones, one warm window." }, "audio": "Low wind. A soft radio static crackle begins.", "notes": "Hold the first image for a beat before the window lights.", "position": { "x": 80, "y": 90 } },
+      { "id": "scene-02", "number": 2, "title": "The invitation", "durationSec": 5, "shot": "Close-up, slow push-in", "visual": "A hand turns an old brass radio dial. A pale moon appears in its glass reflection.", "audio": "A warm voice: “We found a way back.” Music starts with a single piano note.", "notes": "Keep the reflection readable; avoid showing a face.", "position": { "x": 370, "y": 90 } },
+      { "id": "scene-03", "number": 3, "title": "First light", "durationSec": 6, "shot": "Low angle, tracking", "visual": "A launch vehicle emerges from shadow, its surface catching the first amber light of dawn.", "audio": "Metal creak, then a restrained orchestral swell.", "notes": "Let the camera move reveal the scale of the vehicle.", "position": { "x": 660, "y": 90 } },
+      { "id": "scene-04", "number": 4, "title": "Lift-off", "durationSec": 7, "shot": "Very wide, locked frame", "visual": "The rocket rises through a cloud of dust. The tiny observatory remains in the foreground.", "audio": "Engines bloom into a deep roar; score opens up.", "notes": "Silhouette should stay legible against the dawn sky.", "position": { "x": 950, "y": 90 } },
+      { "id": "scene-05", "number": 5, "title": "A new horizon", "durationSec": 5, "shot": "Interior, over-shoulder", "visual": "Inside the capsule, a pilot watches the blue Earth shrink in the window.", "audio": "Engine noise falls away. A breath, then piano returns.", "notes": "Favor wonder over technical cockpit detail.", "position": { "x": 1240, "y": 90 } },
+      { "id": "scene-06", "number": 6, "title": "Moonward", "durationSec": 3, "shot": "Title card", "visual": "The moon fills frame. Title appears: MOONWARD. A small date line follows.", "audio": "Final orchestral note rings out, then silence.", "notes": "End card has a clear safe area for title and release date.", "position": { "x": 1530, "y": 90 } }
+    ]
+  }
+  </script>
+  <script>
+    (() => {
+      "use strict";
+      let CARD_W = 226, CARD_H = 226, THUMB_H = 126;
+      const svg = d3.select("#canvas");
+      const viewport = svg.select(".viewport");
+      const cardsLayer = svg.select(".cards");
+      const linksLayer = svg.select(".links");
+      const inspector = document.querySelector("#inspector-content");
+      const status = document.querySelector("#status");
+      let projectData = JSON.parse(document.querySelector("#example-data").textContent);
+      let selectedId = null;
+      let zoomBehavior;
+
+      function setStatus(message) { status.textContent = message; }
+      function updateCardSize() {
+        const match = String(projectData.project.format || "16:9").match(/^(\d+)\s*:\s*(\d+)$/);
+        const ratioWidth = match ? Number(match[1]) : 16;
+        const ratioHeight = match ? Number(match[2]) : 9;
+        CARD_W = ratioWidth < ratioHeight ? 190 : 226;
+        THUMB_H = (CARD_W - 2) * ratioHeight / ratioWidth;
+        CARD_H = THUMB_H + 100;
+        if (projectData.canvas) {
+          projectData.canvas.cardWidth = CARD_W;
+          projectData.canvas.cardHeight = CARD_H;
+          projectData.canvas.previewRatio = `${ratioWidth}:${ratioHeight}`;
+        }
+        d3.select("#thumb-clip rect").attr("width", CARD_W - 2).attr("height", THUMB_H);
+      }
+      function validImageSource(src) {
+        return !src || /^(https?:\/\/|data:image\/(?:png|jpeg|gif|webp|svg\+xml)(?:;[^,]*)?,)/i.test(src);
+      }
+      function totalDuration() { return projectData.scenes.reduce((sum, scene) => sum + (Number(scene.durationSec) || 0), 0); }
+      function fmtTime(seconds) {
+        const s = Math.max(0, Math.floor(seconds || 0));
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+      }
+      function sceneStart(index) {
+        return projectData.scenes.slice(0, index).reduce((sum, scene) => sum + (Number(scene.durationSec) || 0), 0);
+      }
+      function cleanProject(input) {
+        if (!input || typeof input !== "object" || !input.project || !Array.isArray(input.scenes)) throw new Error("Expected a project object and a scenes array.");
+        const copy = structuredClone(input);
+        copy.schemaVersion = 1;
+        copy.project = { id: "storyboard-project", title: "Untitled storyboard", format: "16:9", frameRate: 24, description: "", ...copy.project };
+        copy.canvas = { gap: 66, ...(copy.canvas || {}) };
+        const fallbackCardWidth = copy.project.format === "9:16" ? 190 : 226;
+        const used = new Set();
+        copy.scenes = copy.scenes.map((scene, index) => {
+          const id = String(scene.id || `scene-${String(index + 1).padStart(2, "0")}`);
+          if (used.has(id)) throw new Error(`Duplicate scene id: ${id}`);
+          used.add(id);
+          const image = scene.image && typeof scene.image === "object"
+            ? { src: String(scene.image.src || ""), alt: String(scene.image.alt || ""), caption: String(scene.image.caption || "") }
+            : { src: "", alt: "", caption: "" };
+          if (!validImageSource(image.src)) throw new Error(`Unsupported image source in ${id}; use an http(s) URL or image data URI.`);
+          return {
+            id, number: Number(scene.number) || index + 1, title: String(scene.title || `Scene ${index + 1}`),
+            durationSec: Math.max(0, Number(scene.durationSec) || 0), shot: String(scene.shot || ""),
+            visual: String(scene.visual || ""), audio: String(scene.audio || ""), notes: String(scene.notes || ""),
+            image,
+            position: scene.position && Number.isFinite(Number(scene.position.x)) && Number.isFinite(Number(scene.position.y))
+              ? { x: Number(scene.position.x), y: Number(scene.position.y) }
+              : { x: 80 + index * (fallbackCardWidth + 64), y: 90 }
+          };
+        });
+        return copy;
+      }
+      function ensurePositions() {
+        updateCardSize();
+        projectData.scenes.forEach((scene, index) => {
+          if (!scene.position || !Number.isFinite(scene.position.x) || !Number.isFinite(scene.position.y)) scene.position = { x: 80 + index * (CARD_W + 64), y: 90 };
+        });
+      }
+      function render() {
+        updateCardSize();
+        document.querySelector("#project-name").textContent = projectData.project.title || "Untitled storyboard";
+        const ordered = [...projectData.scenes].sort((a, b) => a.number - b.number);
+        const linkData = ordered.slice(0, -1).map((scene, i) => ({ from: scene, to: ordered[i + 1] }));
+        linksLayer.selectAll("path").data(linkData, d => d.from.id).join("path")
+          .attr("d", d => {
+            const x1 = d.from.position.x + CARD_W, y1 = d.from.position.y + CARD_H / 2;
+            const x2 = d.to.position.x, y2 = d.to.position.y + CARD_H / 2;
+            const bend = Math.max(35, (x2 - x1) * .45);
+            return `M${x1},${y1} C${x1 + bend},${y1} ${x2 - bend},${y2} ${x2},${y2}`;
+          }).attr("marker-end", "url(#arrow)");
+        const cards = cardsLayer.selectAll("g.card").data(projectData.scenes, d => d.id);
+        cards.exit().remove();
+        const entered = cards.enter().append("g").attr("class", "card").attr("tabindex", 0).attr("role", "button")
+          .on("keydown", (event, d) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectScene(d.id); } });
+        entered.append("rect").attr("class", "card-bg").attr("rx", 12);
+        entered.append("rect").attr("class", d => `thumb accent-${((d.number - 1) % 3) + 1}`).attr("x", 1).attr("y", 1).attr("rx", 11);
+        entered.append("rect").attr("class", "thumb-accent").attr("x", 1).attr("width", CARD_W - 2).attr("height", 12);
+        entered.append("image").attr("class", "ref-image").attr("x", 1).attr("y", 1).attr("preserveAspectRatio", "xMidYMid slice").attr("clip-path", "url(#thumb-clip)");
+        entered.append("rect").attr("class", "image-shade").attr("x", 1).attr("y", 1).attr("rx", 11);
+        entered.append("text").attr("class", "scene-label").attr("x", 14).attr("y", 20);
+        entered.append("text").attr("class", "title").attr("x", 14);
+        entered.append("text").attr("class", "description").attr("x", 14);
+        entered.append("text").attr("class", "description").attr("x", 14);
+        entered.append("rect").attr("class", "time-pill").attr("width", 46).attr("height", 19).attr("rx", 9);
+        entered.append("text").attr("class", "time-text").attr("text-anchor", "middle");
+        entered.append("text").attr("class", "meta").attr("x", 14);
+        const merged = entered.merge(cards).classed("selected", d => d.id === selectedId)
+          .attr("transform", d => `translate(${d.position.x},${d.position.y})`)
+          .each(function(d) {
+            const card = d3.select(this);
+            card.select(".card-bg").attr("width", CARD_W).attr("height", CARD_H);
+            card.select(".thumb").attr("width", CARD_W - 2).attr("height", THUMB_H);
+            card.select(".thumb-accent").attr("y", THUMB_H - 10).attr("fill", ["#344a48", "#49413d", "#3d3d54"][(d.number - 1) % 3]);
+            card.select(".ref-image").attr("width", CARD_W - 2).attr("height", THUMB_H);
+            card.select(".image-shade").attr("width", CARD_W - 2).attr("height", THUMB_H);
+            card.select(".title").attr("y", THUMB_H + 22);
+            card.selectAll(".description").each(function(_, i) { d3.select(this).attr("y", THUMB_H + 41 + i * 15); });
+            card.select(".meta").attr("y", THUMB_H + 82);
+            card.select(".time-pill").attr("x", CARD_W - 60).attr("y", 12);
+            card.select(".time-text").attr("x", CARD_W - 37).attr("y", 25);
+            const image = d3.select(this).select(".ref-image");
+            image.attr("href", d.image && d.image.src ? d.image.src : null)
+              .attr("visibility", d.image && d.image.src ? "visible" : "hidden")
+              .attr("aria-label", d.image && d.image.alt ? d.image.alt : "Scene image reference");
+            d3.select(this).select(".image-shade").attr("visibility", d.image && d.image.src ? "visible" : "hidden");
+          })
+          .call(d3.drag().on("start", function(event, d) {
+              const [x, y] = d3.pointer(event, viewport.node());
+              d3.select(this).raise();
+              d3.select(this)
+                .attr("data-drag-offset-x", x - d.position.x)
+                .attr("data-drag-offset-y", y - d.position.y)
+                .attr("data-drag-start-x", d.position.x)
+                .attr("data-drag-start-y", d.position.y)
+                .attr("data-drag-moved", "false");
+            })
+            .on("drag", function(event, d) {
+              const [x, y] = d3.pointer(event, viewport.node());
+              d.position.x = x - Number(this.getAttribute("data-drag-offset-x"));
+              d.position.y = y - Number(this.getAttribute("data-drag-offset-y"));
+              if (Math.abs(d.position.x - Number(this.getAttribute("data-drag-start-x"))) > 2 ||
+                  Math.abs(d.position.y - Number(this.getAttribute("data-drag-start-y"))) > 2) {
+                this.setAttribute("data-drag-moved", "true");
+              }
+              d3.select(this).attr("transform", `translate(${d.position.x},${d.position.y})`);
+              renderLinks();
+            })
+            .on("end", function(event, d) {
+              if (this.getAttribute("data-drag-moved") === "true") {
+                render();
+                setStatus("Canvas position updated.");
+              } else {
+                selectScene(d.id);
+              }
+            }));
+        merged.select(".scene-label").text(d => `SCENE ${String(d.number).padStart(2, "0")}  ·  ${fmtTime(sceneStart(projectData.scenes.indexOf(d)))}`);
+        merged.select(".title").text(d => truncate(d.title, 25));
+        merged.selectAll(".description").each(function(d, i) {
+          const lines = wrapWords(d.visual || d.shot || "Add a visual description", 32);
+          d3.select(this).text(lines[i] || "");
+        });
+        merged.select(".time-text").text(d => `${d.durationSec}s`);
+        merged.select(".meta").text(d => truncate(d.shot || "Shot type not set", 31));
+        if (selectedId && !projectData.scenes.some(d => d.id === selectedId)) selectedId = null;
+        renderInspector();
+      }
+      function renderLinks() {
+        const ordered = [...projectData.scenes].sort((a, b) => a.number - b.number);
+        linksLayer.selectAll("path").data(ordered.slice(0, -1).map((scene, i) => ({ from: scene, to: ordered[i + 1] })), d => d.from.id)
+          .join("path").attr("d", d => {
+            const x1 = d.from.position.x + CARD_W, y1 = d.from.position.y + CARD_H / 2;
+            const x2 = d.to.position.x, y2 = d.to.position.y + CARD_H / 2;
+            const bend = Math.max(35, (x2 - x1) * .45);
+            return `M${x1},${y1} C${x1 + bend},${y1} ${x2 - bend},${y2} ${x2},${y2}`;
+          }).attr("marker-end", "url(#arrow)");
+      }
+      function truncate(value, max) { const s = String(value || ""); return s.length > max ? s.slice(0, max - 1) + "…" : s; }
+      function wrapWords(value, max) {
+        const words = String(value).split(/\s+/); const lines = ["", ""];
+        for (const word of words) {
+          if (!lines[0] || (lines[0] + " " + word).length <= max) lines[0] += `${lines[0] ? " " : ""}${word}`;
+          else if (!lines[1] || (lines[1] + " " + word).length <= max) lines[1] += `${lines[1] ? " " : ""}${word}`;
+          else break;
+        }
+        return lines;
+      }
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+      }
+      function selectScene(id) { selectedId = id; render(); }
+      function renderInspector() {
+        const scene = projectData.scenes.find(d => d.id === selectedId);
+        if (!scene) {
+          inspector.innerHTML = `<div class="inspector-head"><div><div class="eyebrow">Project overview</div><h1>${escapeHtml(projectData.project.title)}</h1></div></div>
+            <p class="empty">${escapeHtml(projectData.project.description || "Select a scene card to edit its storyboard details.")}</p>
+            <div class="field-row"><label class="field"><span>Format</span><select id="project-format">${["16:9", "9:16", "1:1", "4:3", "Custom"].map(v => `<option${projectData.project.format === v ? " selected" : ""}>${v}</option>`).join("")}</select></label>
+            <label class="field"><span>Frame rate</span><input id="project-fps" type="number" min="1" max="240" value="${escapeHtml(projectData.project.frameRate)}"></label></div>
+            <label class="field"><span>Project title</span><input id="project-title" value="${escapeHtml(projectData.project.title)}"></label>
+            <label class="field"><span>Project description</span><textarea id="project-description">${escapeHtml(projectData.project.description)}</textarea></label>
+            <div class="eyebrow">${projectData.scenes.length} scenes · ${fmtTime(totalDuration())} total</div>
+            <p class="help">Project data is stored in a portable JSON file. Use <b>Save JSON</b> to download the latest version, or open a project from another agent session.</p>`;
+          bindProjectFields(); return;
+        }
+        inspector.innerHTML = `<div class="inspector-head"><div><div class="eyebrow">Scene ${String(scene.number).padStart(2, "0")} · ${fmtTime(sceneStart(projectData.scenes.indexOf(scene)))}</div><h1>Edit scene</h1></div><button id="close-inspector" aria-label="Close scene editor">×</button></div>
+          <label class="field"><span>Scene title</span><input data-key="title" value="${escapeHtml(scene.title)}"></label>
+          <div class="field-row"><label class="field"><span>Number</span><input data-key="number" type="number" min="1" value="${escapeHtml(scene.number)}"></label>
+          <label class="field"><span>Duration (sec)</span><input data-key="durationSec" type="number" min="0" step="0.5" value="${escapeHtml(scene.durationSec)}"></label></div>
+          <label class="field"><span>Shot type</span><input data-key="shot" value="${escapeHtml(scene.shot)}" placeholder="e.g. Wide, slow push-in"></label>
+          <label class="field"><span>Visual / action</span><textarea class="tall" data-key="visual" placeholder="What do we see?">${escapeHtml(scene.visual)}</textarea></label>
+          <div class="eyebrow" style="margin-top:20px">Image reference</div>
+          ${scene.image && scene.image.src ? `<img src="${escapeHtml(scene.image.src)}" alt="${escapeHtml(scene.image.alt)}" style="display:block;width:100%;max-height:150px;object-fit:contain;background:#111416;border:1px solid #363e43;border-radius:7px;margin:10px 0">` : `<p class="empty">No image attached. Add a URL or upload an image; uploads are embedded in the JSON.</p>`}
+          <label class="field"><span>Image URL or data URI</span><input id="image-src" value="${escapeHtml(scene.image?.src || "")}" placeholder="https://… or add an image file below"></label>
+          <label class="field"><span>Image description (alt text)</span><input id="image-alt" value="${escapeHtml(scene.image?.alt || "")}" placeholder="Describe what the image shows"></label>
+          <label class="field"><span>Caption / reference note</span><input id="image-caption" value="${escapeHtml(scene.image?.caption || "")}" placeholder="Optional context for the agent"></label>
+          <label class="field"><span>Upload image</span><input id="image-file" type="file" accept="image/*" style="padding:7px"></label>
+          <label class="field"><span>Audio / dialogue</span><textarea data-key="audio" placeholder="Sound, music, dialogue…">${escapeHtml(scene.audio)}</textarea></label>
+          <label class="field"><span>Production notes</span><textarea data-key="notes" placeholder="Direction, transitions, constraints…">${escapeHtml(scene.notes)}</textarea></label>
+          <div class="inspector-actions"><button id="delete-scene" class="danger">Delete scene</button><span class="eyebrow">${escapeHtml(scene.id)}</span></div>`;
+        inspector.querySelector("#close-inspector").addEventListener("click", () => { selectedId = null; render(); });
+        const updateImage = (key, value) => {
+          if (key === "src" && !validImageSource(value)) {
+            setStatus("Image source must be an http(s) URL or image data URI.");
+            return;
+          }
+          scene.image = { src: scene.image?.src || "", alt: scene.image?.alt || "", caption: scene.image?.caption || "", [key]: value };
+          render();
+          const focused = inspector.querySelector(`#image-${key === "src" ? "src" : key}`);
+          if (focused) { focused.focus(); focused.setSelectionRange?.(focused.value.length, focused.value.length); }
+          setStatus("Image reference updated. Save JSON to download.");
+        };
+        inspector.querySelector("#image-src").addEventListener("input", e => updateImage("src", e.target.value));
+        inspector.querySelector("#image-alt").addEventListener("input", e => updateImage("alt", e.target.value));
+        inspector.querySelector("#image-caption").addEventListener("input", e => updateImage("caption", e.target.value));
+        inspector.querySelector("#image-file").addEventListener("change", async e => {
+          const file = e.target.files[0]; if (!file) return;
+          if (!file.type.startsWith("image/")) { setStatus("Choose an image file."); e.target.value = ""; return; }
+          if (file.size > 4 * 1024 * 1024) { setStatus("Image is over 4 MB. Resize it before embedding in the project JSON."); e.target.value = ""; return; }
+          const reader = new FileReader();
+          reader.onload = () => {
+            scene.image = { src: String(reader.result), alt: scene.image?.alt || file.name, caption: scene.image?.caption || "" };
+            render(); selectScene(scene.id); setStatus(`Embedded ${file.name}. Save JSON to keep it.`);
+          };
+          reader.onerror = () => setStatus("Could not read image file.");
+          reader.readAsDataURL(file);
+        });
+        inspector.querySelectorAll("[data-key]").forEach(input => {
+          input.addEventListener("input", () => {
+            const key = input.dataset.key;
+            const start = input.selectionStart, end = input.selectionEnd;
+            scene[key] = key === "number" || key === "durationSec" ? Math.max(0, Number(input.value) || 0) : input.value;
+            render();
+            const focused = inspector.querySelector(`[data-key="${key}"]`);
+            if (focused) {
+              focused.focus();
+              if (start !== null && end !== null) focused.setSelectionRange?.(start, end);
+            }
+            setStatus("Changes are in memory. Save JSON to download.");
+          });
+        });
+        inspector.querySelector("#delete-scene").addEventListener("click", () => {
+          if (!confirm(`Delete “${scene.title}”?`)) return;
+          projectData.scenes = projectData.scenes.filter(d => d.id !== scene.id);
+          projectData.scenes.forEach((d, i) => d.number = i + 1);
+          selectedId = null; render(); setStatus("Scene deleted.");
+        });
+      }
+      function bindProjectFields() {
+        inspector.querySelector("#project-title").addEventListener("input", e => { projectData.project.title = e.target.value; document.querySelector("#project-name").textContent = e.target.value || "Untitled storyboard"; });
+        inspector.querySelector("#project-description").addEventListener("input", e => projectData.project.description = e.target.value);
+        inspector.querySelector("#project-format").addEventListener("change", e => {
+          projectData.project.format = e.target.value;
+          render();
+          fitCanvas();
+          setStatus(`Scene nodes resized to ${e.target.value}.`);
+        });
+        inspector.querySelector("#project-fps").addEventListener("input", e => projectData.project.frameRate = Number(e.target.value) || 24);
+      }
+      function addScene() {
+        const number = projectData.scenes.length + 1;
+        const scene = { id: `scene-${Date.now().toString(36)}`, number, title: `New scene ${number}`, durationSec: 4, shot: "", visual: "", audio: "", notes: "", position: { x: 80 + (number - 1) * (CARD_W + 64), y: 90 } };
+        projectData.scenes.push(scene); selectedId = scene.id; render(); fitCanvas(); setStatus("New scene added.");
+      }
+      function downloadJson() {
+        const filename = `${(projectData.project.id || "storyboard").replace(/[^a-z0-9-_]+/gi, "-")}.json`;
+        const blob = new Blob([JSON.stringify(projectData, null, 2) + "\n"], { type: "application/json" });
+        const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = filename; link.click();
+        URL.revokeObjectURL(link.href); setStatus(`Downloaded ${filename}`);
+      }
+      function loadProject(data) {
+        projectData = cleanProject(data); ensurePositions(); selectedId = null; render(); fitCanvas(); setStatus("Project loaded.");
+      }
+      document.querySelector("#open-button").addEventListener("click", () => document.querySelector("#file-input").click());
+      document.querySelector("#file-input").addEventListener("change", async event => {
+        const file = event.target.files[0]; if (!file) return;
+        try { loadProject(JSON.parse(await file.text())); }
+        catch (error) { setStatus(`Could not load JSON: ${error.message}`); }
+        event.target.value = "";
+      });
+      document.querySelector("#example-button").addEventListener("click", () => {
+        loadProject(JSON.parse(document.querySelector("#example-data").textContent));
+      });
+      document.querySelector("#add-button").addEventListener("click", addScene);
+      document.querySelector("#save-button").addEventListener("click", downloadJson);
+      function fitCanvas() {
+        if (!projectData.scenes.length) { svg.transition().duration(250).call(zoomBehavior.transform, d3.zoomIdentity); return; }
+        const w = svg.node().clientWidth, h = svg.node().clientHeight;
+        const minX = d3.min(projectData.scenes, d => d.position.x), minY = d3.min(projectData.scenes, d => d.position.y);
+        const maxX = d3.max(projectData.scenes, d => d.position.x + CARD_W), maxY = d3.max(projectData.scenes, d => d.position.y + CARD_H);
+        const scale = Math.min(1, (w - 90) / (maxX - minX), (h - 100) / (maxY - minY));
+        const tx = (w - (maxX + minX) * scale) / 2, ty = (h - (maxY + minY) * scale) / 2;
+        svg.transition().duration(300).call(zoomBehavior.transform, d3.zoomIdentity.translate(tx, ty).scale(Math.max(.2, scale)));
+      }
+      zoomBehavior = d3.zoom().scaleExtent([.18, 2.5]).on("zoom", event => viewport.attr("transform", event.transform));
+      svg.call(zoomBehavior).on("dblclick.zoom", null).on("click", event => {
+        if (event.target === svg.node()) { selectedId = null; render(); }
+      });
+      document.querySelector("#zoom-in").addEventListener("click", () => svg.transition().call(zoomBehavior.scaleBy, 1.25));
+      document.querySelector("#zoom-out").addEventListener("click", () => svg.transition().call(zoomBehavior.scaleBy, .8));
+      document.querySelector("#zoom-fit").addEventListener("click", fitCanvas);
+      window.addEventListener("resize", fitCanvas);
+      render(); requestAnimationFrame(fitCanvas);
+    })();
+  </script>
+</body>
+</html>

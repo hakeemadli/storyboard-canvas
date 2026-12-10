@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "id": "moonward-trailer",
+    "title": "Moonward — Launch Teaser",
+    "format": "16:9",
+    "frameRate": 24,
+    "description": "A 30-second teaser for a quiet journey to the moon."
+  },
+  "canvas": {
+    "cardWidth": 226,
+    "cardHeight": 226,
+    "gap": 66,
+    "previewRatio": "16:9"
+  },
+  "scenes": [
+    {
+      "id": "scene-01",
+      "number": 1,
+      "title": "A quiet signal",
+      "durationSec": 4,
+      "shot": "Wide establishing shot",
+      "visual": "A lone observatory sits beneath a deep blue night sky. One small window flickers on.",
+      "image": {
+        "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 300'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop stop-color='%23101d36'/%3E%3Cstop offset='1' stop-color='%23384c59'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='300' fill='url(%23s)'/%3E%3Ccircle cx='600' cy='86' r='42' fill='%23e2e4c9'/%3E%3Cpath d='M0 245 Q180 210 350 250 T800 230 V300 H0' fill='%23131920'/%3E%3Cpath d='M170 248v-54h78v54m-92 0h106m-65-54v-24h31v24' fill='%23222b31' stroke='%238d9e9d' stroke-width='4'/%3E%3Crect x='200' y='214' width='16' height='20' fill='%23f5c86a'/%3E%3C/svg%3E",
+        "alt": "A small observatory beneath a pale moon in a deep blue night sky.",
+        "caption": "Mood and lighting reference: cool night tones, one warm window."
+      },
+      "audio": "Low wind. A soft radio static crackle begins.",
+      "notes": "Hold the first image for a beat before the window lights.",
+      "position": { "x": 80, "y": 90 }
+    },
+    {
+      "id": "scene-02",
+      "number": 2,
+      "title": "The invitation",
+      "durationSec": 5,
+      "shot": "Close-up, slow push-in",
+      "visual": "A hand turns an old brass radio dial. A pale moon appears in its glass reflection.",
+      "audio": "A warm voice: “We found a way back.” Music starts with a single piano note.",
+      "notes": "Keep the reflection readable; avoid showing a face.",
+      "position": { "x": 370, "y": 90 }
+    },
+    {
+      "id": "scene-03",
+      "number": 3,
+      "title": "First light",
+      "durationSec": 6,
+      "shot": "Low angle, tracking",
+      "visual": "A launch vehicle emerges from shadow, its surface catching the first amber light of dawn.",
+      "audio": "Metal creak, then a restrained orchestral swell.",
+      "notes": "Let the camera move reveal the scale of the vehicle.",
+      "position": { "x": 660, "y": 90 }
+    },
+    {
+      "id": "scene-04",
+      "number": 4,
+      "title": "Lift-off",
+      "durationSec": 7,
+      "shot": "Very wide, locked frame",
+      "visual": "The rocket rises through a cloud of dust. The tiny observatory remains in the foreground.",
+      "audio": "Engines bloom into a deep roar; score opens up.",
+      "notes": "Silhouette should stay legible against the dawn sky.",
+      "position": { "x": 950, "y": 90 }
+    },
+    {
+      "id": "scene-05",
+      "number": 5,
+      "title": "A new horizon",
+      "durationSec": 5,
+      "shot": "Interior, over-shoulder",
+      "visual": "Inside the capsule, a pilot watches the blue Earth shrink in the window.",
+      "audio": "Engine noise falls away. A breath, then piano returns.",
+      "notes": "Favor wonder over technical cockpit detail.",
+      "position": { "x": 1240, "y": 90 }
+    },
+    {
+      "id": "scene-06",
+      "number": 6,
+      "title": "Moonward",
+      "durationSec": 3,
+      "shot": "Title card",
+      "visual": "The moon fills frame. Title appears: MOONWARD. A small date line follows.",
+      "audio": "Final orchestral note rings out, then silence.",
+      "notes": "End card has a clear safe area for title and release date.",
+      "position": { "x": 1530, "y": 90 }
+    }
+  ]
+}
