@@ -425,13 +425,13 @@
       function actBounds(act) {
         const members = projectData.scenes.filter(scene => scene.actId === act.id);
         if (!members.length) {
-          return { x: act.position.x - 40, y: act.position.y - 74, width: CARD_W + 80, height: CARD_H + 122, empty: true };
+          return { x: act.position.x - 56, y: act.position.y - 74, width: CARD_W + 104, height: CARD_H + 134, empty: true };
         }
         const minX = d3.min(members, scene => scene.position.x);
         const minY = d3.min(members, scene => scene.position.y);
         const maxX = d3.max(members, scene => scene.position.x + CARD_W);
         const maxY = d3.max(members, scene => scene.position.y + CARD_H);
-        return { x: minX - 40, y: minY - 74, width: maxX - minX + 80, height: maxY - minY + 122, empty: false, minX, minY, maxX, maxY };
+        return { x: minX - 56, y: minY - 74, width: maxX - minX + 104, height: maxY - minY + 134, empty: false, minX, minY, maxX, maxY };
       }
       function updateActDropTargets(scene) {
         const centerX = scene.position.x + CARD_W / 2;
