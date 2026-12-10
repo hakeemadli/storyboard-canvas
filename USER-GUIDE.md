@@ -22,7 +22,7 @@ You can also open `example-project.json` directly with **Open JSON**. No build s
 - **＋ Scene** creates a scene. Select it and use **Delete scene** to remove it.
 - Select the project background (or close the scene editor) to edit project metadata.
 - Scene connectors follow scene number order. Scene start times and total runtime are calculated from durations.
-- Project **Format** controls the preview frame and scene-node size. `16:9` creates landscape preview frames; `9:16` creates portrait frames. Other ratio formats such as `1:1` and `4:3` are sized to that ratio too. Images are center-cropped to fill the frame; changing format preserves scene positions, and **Fit canvas** reframes the board.
+- Project **Format** controls the preview frame and scene-node size. `16:9` creates landscape preview frames; `9:16` creates portrait frames. Other ratio formats such as `1:1` and `4:3` are sized to that ratio too. Images are center-cropped to fill the frame, and node decorations resize with the frame; changing format preserves scene positions, and **Fit canvas** reframes the board.
 - Save JSON downloads the current version; edits are not written back to the source file automatically.
 
 ## Project JSON, version 1
