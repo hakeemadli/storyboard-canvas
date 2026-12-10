@@ -4,7 +4,7 @@ Frameboard is a lightweight storyboard canvas for video projects. The project is
 
 ![Frameboard storyboard canvas showing act frames, grouped scene nodes, an image reference, and the project inspector](assets/frameboard-canvas.png)
 
-*Example board shown in landscape format with two acts. The amber **＋** pill sits to the right of a node; the muted coral **×** rounded-square sits above-left.*
+*The Moonward board has two tinted act frames. Each scene shows its duration over the preview; **＋** inserts after that scene and **×** deletes it after confirmation.*
 
 ## Start
 
@@ -23,7 +23,7 @@ The **Saved on this device** indicator means the current project is stored in th
 - Drag empty canvas space to pan, scroll to zoom, or use the bottom-right controls.
 - Use the fixed **＋ Add act** canvas control to create an act, even after panning or zooming.
 - Select a card to edit its title, order, duration, shot type, visuals, audio, and notes.
-- Each scene node has an amber pill-shaped **＋** action centered just to its right to insert a scene after it, and a muted coral rounded-square **×** action just above-left to delete it. The colors distinguish creation from the destructive action. Inserting renumbers later scenes, updates their thumbnail colors to match the new numbers, and shifts overlapping nodes to make room; deleting asks for confirmation.
+- The lime **＋** to the right of a card inserts after that scene. The **×** above-left deletes it after confirmation. Inserting renumbers later scenes and shifts overlapping cards to make room.
 - Both node actions are keyboard accessible: focus the control and press **Enter** or **Space**.
 - Act headers have a dedicated gap above their first scene, and frames have extra side padding. Drag a frame header or border to move the act and all its scenes together.
 - Click an act frame to make it the target for new scenes and expand its scene list in the project overview. Choose a scene in that list to open its editor.
@@ -106,7 +106,7 @@ The app fills in missing common fields when loading a project and rejects missin
 
 ## Working with an agent
 
-Give the agent `index.html`, this guide, and the project's JSON file. Ask it to edit the JSON while preserving the schema and stable scene IDs. For example:
+Give the agent this guide and the exported project JSON. Include the editor folder if it needs to review the result visually. Ask it to preserve the schema and stable scene IDs. For example:
 
 > Update `scene-03` to be a 5-second close-up. Keep the project schema, scene IDs, and act membership. Preserve image references unless I ask you to replace them. Return the complete valid JSON file.
 
@@ -117,6 +117,8 @@ Open the returned file with **File → Open JSON**, review it on the canvas, and
 - Each project JSON is independent; multiple agents or sessions can work on separate copies.
 - To share uploaded image references, use the embedded `data:` URI form; remote URLs can change or stop working.
 - The bundled project skill lives at `.opencode/skills/storyboard-canvas/SKILL.md`. Push that folder with this project to GitHub. OpenCode discovers it when an agent works in this repository. To make the skill available in every project on this machine, copy `.opencode/skills/storyboard-canvas/` to `~/.config/opencode/skills/storyboard-canvas/` (create the parent directory if needed).
-- The HTML app has an embedded example and can be copied with project files.
-- D3 is loaded from a CDN, so the page needs internet access on first open. To use offline, download D3 v7 and change the script URL in `index.html` to a local file path.
-- The app stores edits in memory until you download JSON. Keep a backup before replacing a project file.
+- Copy `index.html` together with `js/`, `css/`, and `assets/`. The starter board is embedded so opening the editor directly does not require fetching a local JSON file.
+- D3 is loaded from a CDN. The distributed editor requires connectivity to load that dependency; a browser cache is not an offline guarantee.
+- Local autosave does not overwrite the file you opened. Use **Export JSON** before moving the editor, switching browsers, or clearing browser data.
+
+For development setup and regression checks, see [Contributing](CONTRIBUTING.md).

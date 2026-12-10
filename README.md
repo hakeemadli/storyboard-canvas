@@ -2,6 +2,10 @@
 
 A portable, JSON-powered visual storyboard planner for video projects. Open `index.html` in a modern browser to arrange scenes, add image references, and edit shot, timing, visual, audio, and production notes.
 
+## Run it
+
+Download or clone the folder, keep `index.html`, `js/`, `css/`, and `assets/` together, then open `index.html` in a browser while online. There is no installation or build step. To move **a storyboard**, export its JSON; to move **the editor**, copy the folder.
+
 ## Use it
 
 - Open `index.html` and choose **File → Open JSON**, or start from the bundled Moonward example.
@@ -12,7 +16,15 @@ A portable, JSON-powered visual storyboard planner for video projects. Open `ind
 - Changes autosave in this browser; use **Export JSON** to download a portable backup.
 - Host it as a static site on Vercel or Cloudflare Pages without a database for single-browser use. Local saves stay in that browser and site origin.
 
-See [`USER-GUIDE.md`](USER-GUIDE.md) for the schema, image portability, and agent handoff workflow.
+## Documentation
+
+| If you want to… | Read |
+| --- | --- |
+| Edit a board, share images, or inspect schema v1 | [User guide](USER-GUIDE.md) |
+| Understand who the editor serves and what changes must preserve | [Product requirements](docs/PRD.md) |
+| Replicate the visual hierarchy, canvas geometry, controls, and responsive states | [Design reference](design.md) |
+| Trace startup, state, rendering, and persistence | [Architecture](docs/ARCHITECTURE.md) |
+| Run locally and verify a change before submitting it | [Contributor guide](CONTRIBUTING.md) |
 
 ## OpenCode skill
 
