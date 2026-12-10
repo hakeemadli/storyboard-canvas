@@ -9,7 +9,8 @@ A portable, JSON-powered visual storyboard planner for video projects. Open `ind
 - Set the project format to size scene preview frames, including `16:9` landscape and `9:16` portrait.
 - Drag cards to arrange them; use the inspector to edit details and image references.
 - Use **＋** to the right of a node to insert a scene after it, or **×** above-left to delete that scene.
-- Use **Save JSON** to download a portable project.
+- Changes autosave in this browser; use **Save JSON** to download a portable backup.
+- Host it as a static site on Vercel or Cloudflare Pages without a database for single-browser use. Local saves stay in that browser and site origin.
 
 See [`USER-GUIDE.md`](USER-GUIDE.md) for the schema, image portability, and agent handoff workflow.
 

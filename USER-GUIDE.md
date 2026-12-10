@@ -4,23 +4,25 @@ Frameboard is a lightweight storyboard canvas for video projects. The project is
 
 ![Frameboard storyboard canvas showing act frames, grouped scene nodes, an image reference, and the project inspector](assets/frameboard-canvas.png)
 
-*Example board shown in landscape format with two acts. The lime **＋** pill sits to the right of a node; the rose **×** rounded-square sits above-left.*
+*Example board shown in landscape format with two acts. The amber **＋** pill sits to the right of a node; the muted coral **×** rounded-square sits above-left.*
 
 ## Start
 
 1. Open `index.html` in a modern browser while online (D3.js is loaded from jsDelivr).
 2. The Moonward example is built into the page and opens automatically.
 3. To work on a separate project, use **Open JSON** and choose its project file.
-4. Use **Save JSON** to download the current project. Keep that JSON with your project or pass it to another agent.
+4. Edits save automatically in this browser. Use **Save JSON** to download a portable backup or pass the project to another person.
 
 You can also open `example-project.json` directly with **Open JSON**. No build step or server is required.
+
+The **Saved on this device** indicator means the current project is stored in this browser’s local storage. Static hosting on Vercel or Cloudflare Pages does not require a database for this single-device workflow. Local saves are limited to the same browser and site address; clearing browser data, using private browsing, or switching devices can remove or hide them. Large embedded images can exceed browser storage limits, so keep a **Save JSON** backup for important work.
 
 ## Canvas controls
 
 - Drag a scene card to arrange it; its position is saved in project JSON.
 - Drag empty canvas space to pan, scroll to zoom, or use the bottom-right controls.
 - Select a card to edit its title, order, duration, shot type, visuals, audio, and notes.
-- Each scene node has a lime pill-shaped **＋** action centered just to its right to insert a scene after it, and a rose rounded-square **×** action just above-left to delete it. The colors distinguish creation from the destructive action. Inserting renumbers later scenes, updates their thumbnail colors to match the new numbers, and shifts overlapping nodes to make room; deleting asks for confirmation.
+- Each scene node has an amber pill-shaped **＋** action centered just to its right to insert a scene after it, and a muted coral rounded-square **×** action just above-left to delete it. The colors distinguish creation from the destructive action. Inserting renumbers later scenes, updates their thumbnail colors to match the new numbers, and shifts overlapping nodes to make room; deleting asks for confirmation.
 - Both node actions are keyboard accessible: focus the control and press **Enter** or **Space**.
 - Use **＋ Act** to create an act frame. Act headers have a dedicated gap above their first scene, and frames have extra side padding. Drag a frame header or border to move the act and all its scenes together.
 - Click an act frame to make it the target for new scenes and expand its scene list in the project overview. Choose a scene in that list to open its editor.
@@ -35,7 +37,7 @@ You can also open `example-project.json` directly with **Open JSON**. No build s
 - Select the project background (or close the scene editor) to edit project metadata.
 - Scene connectors follow scene number order. Scene start times and total runtime are calculated from durations.
 - Project **Format** controls the preview frame and scene-node size. `16:9` creates landscape preview frames; `9:16` creates portrait frames. Other ratio formats such as `1:1` and `4:3` are sized to that ratio too. Images are center-cropped to fill the frame, and node decorations resize with the frame; changing format preserves scene positions, and **Fit canvas** reframes the board.
-- Save JSON downloads the current version; edits are not written back to the source file automatically.
+- **Save JSON** downloads the current version; edits are not written back to the source file automatically.
 
 ## Project JSON, version 1
 

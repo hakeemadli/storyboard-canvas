@@ -14,8 +14,8 @@
     "previewRatio": "16:9"
   },
   "acts": [
-    { "id": "act-01", "title": "I · The Call", "order": 1, "color": "#c6f36b" },
-    { "id": "act-02", "title": "II · The Journey", "order": 2, "color": "#86c9ff" }
+    { "id": "act-01", "title": "I · The Call", "order": 1, "color": "#e6b86b" },
+    { "id": "act-02", "title": "II · The Journey", "order": 2, "color": "#8cbab4" }
   ],
   "scenes": [
     {

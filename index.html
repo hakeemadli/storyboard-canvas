@@ -9,79 +9,86 @@
   <style>
     :root {
       color-scheme: dark;
-      --bg: #101214; --panel: #171a1d; --panel-2: #1e2226; --line: #30363b;
-      --text: #f2f3f4; --muted: #9ca4aa; --accent: #c6f36b; --blue: #86c9ff;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --bg: #171d1e; --panel: #20292a; --panel-2: #2b3737; --line: #3d4a48;
+      --text: #e8e4d9; --muted: #a9b2ab; --accent: #e6b86b; --blue: #8cbab4;
+      --accent-ink: #28231a;
+      font-family: "Avenir Next", Avenir, "Segoe UI", ui-sans-serif, system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
     button, input, textarea, select { font: inherit; }
-    button { color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 11px; cursor: pointer; }
-    button:hover { border-color: #69737a; background: #272d31; }
-    button.primary { background: var(--accent); color: #151811; border-color: var(--accent); font-weight: 700; }
-    button.danger:hover { border-color: #ff7474; color: #ff9b9b; }
+    button { color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 8px 11px; cursor: pointer; transition: background-color .14s ease, border-color .14s ease, color .14s ease; }
+    button:hover { border-color: #71817d; background: #354342; }
+    button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 750; }
+    button.danger:hover { border-color: #db8980; color: #f0a69e; }
     button:disabled { opacity: .45; cursor: not-allowed; }
-    .topbar { height: 64px; display: flex; align-items: center; gap: 14px; padding: 0 20px; border-bottom: 1px solid var(--line); background: #141719; }
-    .brand { font-weight: 800; letter-spacing: -.04em; font-size: 18px; white-space: nowrap; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible,
+    .act-frame:focus-visible, .act-add-scene:focus-visible, .node-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .topbar { height: 68px; display: flex; align-items: center; gap: 16px; padding: 0 24px; border-bottom: 1px solid #46524f; background: #202829; }
+    .brand { font-weight: 800; letter-spacing: .035em; font-size: 16px; white-space: nowrap; }
     .brand span { color: var(--accent); }
-    .project-name { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .project-name { color: #d5d1c7; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-left: 1px solid #53605d; padding-left: 16px; }
     .toolbar { margin-left: auto; display: flex; gap: 8px; align-items: center; }
     .toolbar button { font-size: 12px; }
-    .toolbar #add-button { background: var(--accent); color: #18200f; border-color: #a5cb52; font-weight: 800; }
-    .toolbar #add-button:hover { background: #dcff9a; border-color: #f3ffd8; }
-    #add-act-button { background: #223444; color: #b6ddff; border-color: #496b85; font-weight: 700; }
-    #add-act-button:hover { background: #2e4a60; border-color: #86c9ff; }
+    .toolbar #add-button { background: var(--accent); color: var(--accent-ink); border-color: #d6a653; font-weight: 800; }
+    .toolbar #add-button:hover { background: #f0ca88; border-color: #f5d9a8; }
+    #add-act-button { background: #2b4140; color: #c1d9d2; border-color: #59746e; font-weight: 700; }
+    #add-act-button:hover { background: #365451; border-color: #8cbab4; }
+    .local-save-status { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .save-dot { width: 7px; height: 7px; border-radius: 50%; background: #7faaa0; box-shadow: 0 0 0 3px #7faaa01c; }
+    .local-save-status[data-state="saving"] .save-dot { background: var(--accent); }
+    .local-save-status[data-state="error"] .save-dot { background: #df847b; }
     #file-input { display: none; }
-    .layout { height: calc(100vh - 64px); min-height: 540px; display: grid; grid-template-columns: minmax(0, 1fr) 310px; }
-    .stage { min-width: 0; position: relative; overflow: hidden; background-color: #111416;
-      background-image: radial-gradient(#30363a 1px, transparent 1px); background-size: 24px 24px; }
+    .layout { height: calc(100vh - 68px); min-height: 540px; display: grid; grid-template-columns: minmax(0, 1fr) 330px; }
+    .stage { min-width: 0; position: relative; overflow: hidden; background-color: #182021;
+      background-image: radial-gradient(#34413e 1px, transparent 1px); background-size: 24px 24px; }
     #canvas { width: 100%; height: 100%; display: block; touch-action: none; }
     .links path { fill: none; stroke: #59636a; stroke-width: 2; stroke-dasharray: 5 6; }
     .card { cursor: grab; }
     .card:active { cursor: grabbing; }
-    .card-bg { fill: #1b2023; stroke: #41494f; stroke-width: 1.4; }
+    .card-bg { fill: #222c2c; stroke: #52615c; stroke-width: 1.4; }
     .card.selected .card-bg { stroke: var(--accent); stroke-width: 2.5; }
     .card .thumb { fill: #2d3940; }
-    .card .thumb.accent-1 { fill: #344a48; }
-    .card .thumb.accent-2 { fill: #49413d; }
-    .card .thumb.accent-3 { fill: #3d3d54; }
-    .card .image-shade { fill: #090d0f; opacity: .32; pointer-events: none; }
+    .card .thumb.accent-1 { fill: #425955; }
+    .card .thumb.accent-2 { fill: #685246; }
+    .card .thumb.accent-3 { fill: #49495e; }
+    .card .image-shade { fill: #101617; opacity: .32; pointer-events: none; }
     .card .scene-label { fill: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .08em; }
-    .card .title { fill: #f5f6f7; font-size: 14px; font-weight: 700; }
-    .card .description { fill: #aeb7bc; font-size: 10px; }
-    .card .meta { fill: #bbc3c8; font-size: 10px; }
-    .card .time-pill { fill: #2c3337; }
-    .card .time-text { fill: #dbe1e4; font-size: 9px; }
+    .card .title { fill: #eee9de; font-size: 14px; font-weight: 700; }
+    .card .description { fill: #bec5bc; font-size: 10px; }
+    .card .meta { fill: #c9cec5; font-size: 10px; }
+    .card .time-pill { fill: #36413f; }
+    .card .time-text { fill: #e4e4d9; font-size: 9px; }
     .act-frame { cursor: grab; }
     .act-frame:active { cursor: grabbing; }
-    .act-frame .act-bg { fill: #c6f36b; fill-opacity: .035; stroke-width: 1.5; stroke-dasharray: 8 6; }
+    .act-frame .act-bg { fill-opacity: .035; stroke-width: 1.5; stroke-dasharray: 8 6; }
     .act-frame.active .act-bg { fill-opacity: .075; stroke-width: 2.2; }
     .act-frame.drop-target .act-bg { fill-opacity: .12; stroke-width: 3; stroke-dasharray: none; }
     .act-frame .act-title { font-size: 12px; font-weight: 800; letter-spacing: .08em; }
     .act-frame .act-summary { fill: #8e999f; font-size: 10px; }
     .act-add-scene { cursor: pointer; }
-    .act-add-scene rect { fill: var(--accent); stroke: #a5cb52; stroke-width: 1; }
-    .act-add-scene:hover rect, .act-add-scene:focus rect { fill: #dcff9a; stroke: #f3ffd8; }
-    .act-add-scene text { fill: #18200f; font-size: 11px; font-weight: 800; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+    .act-add-scene rect { fill: var(--accent); stroke: #d6a653; stroke-width: 1; }
+    .act-add-scene:hover rect, .act-add-scene:focus rect { fill: #f0ca88; stroke: #f5d9a8; }
+    .act-add-scene text { fill: var(--accent-ink); font-size: 11px; font-weight: 800; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
     .node-action { cursor: pointer; }
-    .node-action.add-after rect { fill: var(--accent); stroke: #a5cb52; stroke-width: 1; }
-    .node-action.add-after text { fill: #18200f; }
-    .node-action.add-after:hover rect, .node-action.add-after:focus rect { fill: #dcff9a; stroke: #f3ffd8; }
-    .node-action.delete-node rect { fill: #3d2528; stroke: #74434a; stroke-width: 1; }
-    .node-action.delete-node text { fill: #ffc1c4; }
-    .node-action.delete-node:hover rect, .node-action.delete-node:focus rect { fill: #632d33; stroke: #ff8585; }
+    .node-action.add-after rect { fill: var(--accent); stroke: #d6a653; stroke-width: 1; }
+    .node-action.add-after text { fill: var(--accent-ink); }
+    .node-action.add-after:hover rect, .node-action.add-after:focus rect { fill: #f0ca88; stroke: #f5d9a8; }
+    .node-action.delete-node rect { fill: #493332; stroke: #80554f; stroke-width: 1; }
+    .node-action.delete-node text { fill: #f0b5a7; }
+    .node-action.delete-node:hover rect, .node-action.delete-node:focus rect { fill: #67403a; stroke: #e79b88; }
     .node-action text { font-size: 13px; font-weight: 800; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
-    .stage-hint { position: absolute; bottom: 14px; left: 16px; font-size: 11px; color: #8d979d; pointer-events: none; }
+    .stage-hint { position: absolute; bottom: 14px; left: 16px; font-size: 11px; color: #a2afaa; pointer-events: none; }
     .zoom-controls { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 6px; }
     .zoom-controls button { width: 34px; height: 34px; padding: 0; font-size: 17px; }
-    .inspector { overflow: auto; border-left: 1px solid var(--line); background: var(--panel); padding: 20px 18px; }
+    .inspector { overflow: auto; border-left: 1px solid var(--line); background: var(--panel); padding: 24px 20px; }
     .inspector-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-    h1 { font-size: 15px; margin: 0; }
-    .eyebrow { color: var(--muted); text-transform: uppercase; font-size: 10px; letter-spacing: .12em; font-weight: 700; }
+    h1 { font-size: 18px; line-height: 1.25; letter-spacing: -.02em; margin: 0; }
+    .eyebrow { color: var(--muted); font-size: 11px; letter-spacing: .02em; font-weight: 650; }
     .field { display: block; margin: 14px 0; }
     .field > span { display: block; color: #b5bdc2; font-size: 11px; margin-bottom: 6px; }
-    .field input, .field textarea, .field select { width: 100%; padding: 9px 10px; border: 1px solid #363e43; border-radius: 7px; background: #111416; color: var(--text); outline: none; }
-    .field input:focus, .field textarea:focus, .field select:focus { border-color: #a5d45a; }
+    .field input, .field textarea, .field select { width: 100%; padding: 9px 10px; border: 1px solid #45524f; border-radius: 5px; background: #182021; color: var(--text); outline: none; }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent); }
     .field textarea { min-height: 72px; resize: vertical; line-height: 1.45; }
     .field textarea.tall { min-height: 108px; }
     .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -92,21 +99,25 @@
     .act-item button { padding: 8px; margin-bottom: 4px; font-size: 11px; }
     .act-order-actions { display: flex; gap: 4px; }
     .act-scenes { margin-top: 2px; }
-    .act-scenes summary { color: #aeb7bc; font-size: 11px; cursor: pointer; padding: 5px 0; }
+    .act-scenes summary { color: #c0c7bd; font-size: 11px; cursor: pointer; padding: 5px 0; }
     .act-scene-list { display: grid; gap: 5px; padding: 4px 0 2px 8px; }
     .act-scene-link { display: flex; justify-content: space-between; gap: 8px; width: 100%; text-align: left; padding: 7px 8px; font-size: 11px; }
     .empty { color: var(--muted); font-size: 13px; line-height: 1.6; padding: 10px 0; }
     .inspector-actions { display: flex; justify-content: space-between; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
     .status { color: var(--muted); font-size: 11px; min-height: 16px; margin-top: 12px; }
-    .help { color: #879198; font-size: 11px; line-height: 1.55; margin-top: 20px; }
+    .help { color: #a2ada6; font-size: 11px; line-height: 1.55; margin-top: 20px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
     @media (max-width: 760px) {
       .topbar { padding: 0 12px; gap: 9px; }
       .toolbar { gap: 5px; }
       .toolbar button { padding: 7px; font-size: 11px; }
-      .layout { grid-template-columns: 1fr; grid-template-rows: minmax(320px, 1fr) auto; height: auto; min-height: calc(100vh - 64px); }
+      .layout { grid-template-columns: 1fr; grid-template-rows: minmax(320px, 1fr) auto; height: auto; min-height: calc(100vh - 68px); }
       .stage { min-height: 48vh; }
       .inspector { border-left: 0; border-top: 1px solid var(--line); max-height: 46vh; }
       .project-name { display: none; }
+      .local-save-status .save-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     }
     @media (max-width: 480px) {
       .topbar { padding: 0 8px; gap: 6px; }
@@ -129,6 +140,9 @@
       <button id="example-button" title="Load the bundled example">Example</button>
       <button id="add-act-button" title="Create a new act">＋ Act</button>
       <button id="add-button" class="primary">＋ Scene</button>
+      <span id="local-save-status" class="local-save-status" data-state="saving" role="status" aria-live="polite" title="Your project is stored only in this browser on this device">
+        <span class="save-dot" aria-hidden="true"></span><span class="save-label">Saving here…</span>
+      </span>
       <button id="save-button" title="Download current project JSON">Save JSON</button>
       <input id="file-input" type="file" accept=".json,application/json">
     </div>
@@ -162,8 +176,8 @@
     },
     "canvas": { "cardWidth": 226, "cardHeight": 226, "gap": 66, "previewRatio": "16:9" },
     "acts": [
-      { "id": "act-01", "title": "I · The Call", "order": 1, "color": "#c6f36b" },
-      { "id": "act-02", "title": "II · The Journey", "order": 2, "color": "#86c9ff" }
+      { "id": "act-01", "title": "I · The Call", "order": 1, "color": "#e6b86b" },
+      { "id": "act-02", "title": "II · The Journey", "order": 2, "color": "#8cbab4" }
     ],
     "scenes": [
       { "id": "scene-01", "number": 1, "actId": "act-01", "title": "A quiet signal", "durationSec": 4, "shot": "Wide establishing shot", "visual": "A lone observatory sits beneath a deep blue night sky. One small window flickers on.", "image": { "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 300'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop stop-color='%23101d36'/%3E%3Cstop offset='1' stop-color='%23384c59'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='300' fill='url(%23s)'/%3E%3Ccircle cx='600' cy='86' r='42' fill='%23e2e4c9'/%3E%3Cpath d='M0 245 Q180 210 350 250 T800 230 V300 H0' fill='%23131920'/%3E%3Cpath d='M170 248v-54h78v54m-92 0h106m-65-54v-24h31v24' fill='%23222b31' stroke='%238d9e9d' stroke-width='4'/%3E%3Crect x='200' y='214' width='16' height='20' fill='%23f5c86a'/%3E%3C/svg%3E", "alt": "A small observatory beneath a pale moon in a deep blue night sky.", "caption": "Mood and lighting reference: cool night tones, one warm window." }, "audio": "Low wind. A soft radio static crackle begins.", "notes": "Hold the first image for a beat before the window lights.", "position": { "x": 80, "y": 90 } },
@@ -186,14 +200,48 @@
       const linksLayer = svg.select(".links");
       const inspector = document.querySelector("#inspector-content");
       const status = document.querySelector("#status");
-      const ACT_COLORS = ["#c6f36b", "#86c9ff", "#ffbb72", "#d39bff", "#ff8c9a"];
-      let projectData = cleanProject(JSON.parse(document.querySelector("#example-data").textContent));
+      const ACT_COLORS = ["#e6b86b", "#8cbab4", "#d58c73", "#a9a4cb", "#c9a972"];
+      const LOCAL_SAVE_KEY = "frameboard:autosave:v1";
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const savedProject = readLocalProject();
+      let projectData = savedProject || cleanProject(JSON.parse(document.querySelector("#example-data").textContent));
       let selectedId = null;
       let selectedActId = projectData.acts[0].id;
       let expandedActId = null;
       let zoomBehavior;
+      let localSaveTimer = null;
 
       function setStatus(message) { status.textContent = message; }
+      function canvasTransition(duration = 300) {
+        return reduceMotion ? svg : svg.transition().duration(duration);
+      }
+      function setLocalSaveStatus(state, message) {
+        const indicator = document.querySelector("#local-save-status");
+        indicator.dataset.state = state;
+        indicator.querySelector(".save-label").textContent = message;
+      }
+      function readLocalProject() {
+        try {
+          const saved = localStorage.getItem(LOCAL_SAVE_KEY);
+          return saved ? cleanProject(JSON.parse(saved)) : null;
+        } catch (error) {
+          console.warn("Could not restore the local storyboard save.", error);
+          return null;
+        }
+      }
+      function scheduleLocalSave() {
+        clearTimeout(localSaveTimer);
+        setLocalSaveStatus("saving", "Saving here…");
+        localSaveTimer = setTimeout(() => {
+          try {
+            localStorage.setItem(LOCAL_SAVE_KEY, JSON.stringify(projectData));
+            setLocalSaveStatus("saved", "Saved on this device");
+          } catch (error) {
+            setLocalSaveStatus("error", "Local save failed");
+            setStatus("Could not save in this browser. Use Save JSON to keep a copy.");
+          }
+        }, 250);
+      }
       function updateCardSize() {
         const match = String(projectData.project.format || "16:9").match(/^(\d+)\s*:\s*(\d+)$/);
         const ratioWidth = match ? Number(match[1]) : 16;
@@ -324,7 +372,7 @@
             card.select(".thumb-accent")
               .attr("y", THUMB_H - 10)
               .attr("width", CARD_W - 2)
-              .attr("fill", ["#344a48", "#49413d", "#3d3d54"][(d.number - 1) % 3]);
+              .attr("fill", ["#425955", "#685246", "#49495e"][(d.number - 1) % 3]);
             card.select(".ref-image").attr("width", CARD_W - 2).attr("height", THUMB_H);
             card.select(".image-shade").attr("width", CARD_W - 2).attr("height", THUMB_H);
             card.select(".title").attr("y", THUMB_H + 22);
@@ -424,6 +472,7 @@
         merged.select(".meta").text(d => truncate(d.shot || "Shot type not set", 31));
         if (selectedId && !projectData.scenes.some(d => d.id === selectedId)) selectedId = null;
         renderInspector();
+        scheduleLocalSave();
       }
       function actBounds(act) {
         const members = projectData.scenes.filter(scene => scene.actId === act.id);
@@ -499,6 +548,7 @@
           group.select(".act-bg")
             .attr("x", bounds.x).attr("y", bounds.y)
             .attr("width", bounds.width).attr("height", bounds.height)
+            .attr("fill", act.color)
             .attr("stroke", act.color);
           group.select(".act-title")
             .attr("x", bounds.x + 16).attr("y", bounds.y + 24)
@@ -683,7 +733,7 @@
             <div class="eyebrow">Acts · Add new scenes to ${escapeHtml(projectData.acts.find(act => act.id === selectedActId)?.title || projectData.acts[0].title)}</div>
             <div class="act-list">${actRows}</div>
             <div class="eyebrow">${projectData.scenes.length} scenes · ${fmtTime(totalDuration())} total</div>
-            <p class="help">Project data is stored in a portable JSON file. Use <b>Save JSON</b> to download the latest version, or open a project from another agent session.</p>`;
+            <p class="help">Changes save in this browser automatically. Use <b>Save JSON</b> to make a portable backup or move the project to another device.</p>`;
           bindProjectFields();
           inspector.querySelectorAll(".act-title").forEach(input => input.addEventListener("change", () => {
             const act = projectData.acts.find(item => item.id === input.dataset.actId);
@@ -709,7 +759,7 @@
           <label class="field"><span>Shot type</span><input data-key="shot" value="${escapeHtml(scene.shot)}" placeholder="e.g. Wide, slow push-in"></label>
           <label class="field"><span>Visual / action</span><textarea class="tall" data-key="visual" placeholder="What do we see?">${escapeHtml(scene.visual)}</textarea></label>
           <div class="eyebrow" style="margin-top:20px">Image reference</div>
-          ${scene.image && scene.image.src ? `<img src="${escapeHtml(scene.image.src)}" alt="${escapeHtml(scene.image.alt)}" style="display:block;width:100%;max-height:150px;object-fit:contain;background:#111416;border:1px solid #363e43;border-radius:7px;margin:10px 0">` : `<p class="empty">No image attached. Add a URL or upload an image; uploads are embedded in the JSON.</p>`}
+          ${scene.image && scene.image.src ? `<img src="${escapeHtml(scene.image.src)}" alt="${escapeHtml(scene.image.alt)}" style="display:block;width:100%;max-height:150px;object-fit:contain;background:#182021;border:1px solid #45524f;border-radius:5px;margin:10px 0">` : `<p class="empty">No image attached. Add a URL or upload an image; uploads are embedded in the JSON.</p>`}
           <label class="field"><span>Image URL or data URI</span><input id="image-src" value="${escapeHtml(scene.image?.src || "")}" placeholder="https://… or add an image file below"></label>
           <label class="field"><span>Image description (alt text)</span><input id="image-alt" value="${escapeHtml(scene.image?.alt || "")}" placeholder="Describe what the image shows"></label>
           <label class="field"><span>Caption / reference note</span><input id="image-caption" value="${escapeHtml(scene.image?.caption || "")}" placeholder="Optional context for the agent"></label>
@@ -739,7 +789,7 @@
           const reader = new FileReader();
           reader.onload = () => {
             scene.image = { src: String(reader.result), alt: scene.image?.alt || file.name, caption: scene.image?.caption || "" };
-            render(); selectScene(scene.id); setStatus(`Embedded ${file.name}. Save JSON to keep it.`);
+            render(); selectScene(scene.id); setStatus(`Embedded ${file.name}. It is saved in this browser; use Save JSON for a backup.`);
           };
           reader.onerror = () => setStatus("Could not read image file.");
           reader.readAsDataURL(file);
@@ -763,7 +813,7 @@
               focused.focus();
               if (start !== null && end !== null) focused.setSelectionRange?.(start, end);
             }
-            setStatus("Changes are in memory. Save JSON to download.");
+            setStatus("Changes save in this browser automatically. Use Save JSON for a portable copy.");
           });
         });
         inspector.querySelector("#delete-scene").addEventListener("click", () => {
@@ -771,15 +821,15 @@
         });
       }
       function bindProjectFields() {
-        inspector.querySelector("#project-title").addEventListener("input", e => { projectData.project.title = e.target.value; document.querySelector("#project-name").textContent = e.target.value || "Untitled storyboard"; });
-        inspector.querySelector("#project-description").addEventListener("input", e => projectData.project.description = e.target.value);
+        inspector.querySelector("#project-title").addEventListener("input", e => { projectData.project.title = e.target.value; document.querySelector("#project-name").textContent = e.target.value || "Untitled storyboard"; scheduleLocalSave(); });
+        inspector.querySelector("#project-description").addEventListener("input", e => { projectData.project.description = e.target.value; scheduleLocalSave(); });
         inspector.querySelector("#project-format").addEventListener("change", e => {
           projectData.project.format = e.target.value;
           render();
           fitCanvas();
           setStatus(`Scene nodes resized to ${e.target.value}.`);
         });
-        inspector.querySelector("#project-fps").addEventListener("input", e => projectData.project.frameRate = Number(e.target.value) || 24);
+        inspector.querySelector("#project-fps").addEventListener("input", e => { projectData.project.frameRate = Number(e.target.value) || 24; scheduleLocalSave(); });
       }
       function addSceneToAct(actId) {
         const act = projectData.acts.find(item => item.id === actId) || projectData.acts[0];
@@ -823,7 +873,7 @@
       document.querySelector("#add-act-button").addEventListener("click", addAct);
       document.querySelector("#save-button").addEventListener("click", downloadJson);
       function fitCanvas() {
-        if (!projectData.acts.length) { svg.transition().duration(250).call(zoomBehavior.transform, d3.zoomIdentity); return; }
+        if (!projectData.acts.length) { canvasTransition(250).call(zoomBehavior.transform, d3.zoomIdentity); return; }
         const w = svg.node().clientWidth, h = svg.node().clientHeight;
         const bounds = projectData.acts.map(act => actBounds(act));
         const minX = d3.min(bounds, box => box.x - 3), minY = d3.min(bounds, box => box.y);
@@ -831,17 +881,19 @@
         const maxY = d3.max(bounds, box => box.y + box.height);
         const scale = Math.min(1, (w - 90) / (maxX - minX), (h - 100) / (maxY - minY));
         const tx = (w - (maxX + minX) * scale) / 2, ty = (h - (maxY + minY) * scale) / 2;
-        svg.transition().duration(300).call(zoomBehavior.transform, d3.zoomIdentity.translate(tx, ty).scale(Math.max(.2, scale)));
+        canvasTransition().call(zoomBehavior.transform, d3.zoomIdentity.translate(tx, ty).scale(Math.max(.2, scale)));
       }
       zoomBehavior = d3.zoom().scaleExtent([.18, 2.5]).on("zoom", event => viewport.attr("transform", event.transform));
       svg.call(zoomBehavior).on("dblclick.zoom", null).on("click", event => {
         if (event.target === svg.node()) { selectedId = null; render(); }
       });
-      document.querySelector("#zoom-in").addEventListener("click", () => svg.transition().call(zoomBehavior.scaleBy, 1.25));
-      document.querySelector("#zoom-out").addEventListener("click", () => svg.transition().call(zoomBehavior.scaleBy, .8));
+      document.querySelector("#zoom-in").addEventListener("click", () => canvasTransition().call(zoomBehavior.scaleBy, 1.25));
+      document.querySelector("#zoom-out").addEventListener("click", () => canvasTransition().call(zoomBehavior.scaleBy, .8));
       document.querySelector("#zoom-fit").addEventListener("click", fitCanvas);
       window.addEventListener("resize", fitCanvas);
-      render(); requestAnimationFrame(fitCanvas);
+      render();
+      if (savedProject) setLocalSaveStatus("saved", "Restored from this device");
+      requestAnimationFrame(fitCanvas);
     })();
   </script>
 </body>
