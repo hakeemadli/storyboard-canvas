@@ -385,12 +385,13 @@
                 this.setAttribute("data-drag-moved", "true");
               }
               d3.select(this).attr("transform", `translate(${d.position.x},${d.position.y})`);
+              renderActFrames();
               renderLinks();
               updateActDropTargets(d);
             })
             .on("end", function(event, d) {
               if (this.getAttribute("data-drag-moved") === "true") {
-                const destinationId = actsLayer.selectAll(".act-frame.drop-target").datum()?.id;
+                const destinationId = actsLayer.selectAll(".act-frame.drop-target").node()?.__data__?.id;
                 const destination = projectData.acts.find(act => act.id === destinationId);
                 if (destination && destination.id !== d.actId) {
                   const previousAct = projectData.acts.find(act => act.id === d.actId);
@@ -779,13 +780,15 @@
         inspector.querySelector("#project-fps").addEventListener("input", e => projectData.project.frameRate = Number(e.target.value) || 24);
       }
       function addSceneToAct(actId) {
-        const number = projectData.scenes.length + 1;
         const act = projectData.acts.find(item => item.id === actId) || projectData.acts[0];
         const members = projectData.scenes.filter(item => item.actId === act.id).sort((a, b) => a.number - b.number);
         const last = members[members.length - 1];
-        const position = last
-          ? { x: last.position.x + CARD_W + 64, y: last.position.y }
-          : { ...act.position };
+        if (last) {
+          addSceneAfter(last.id);
+          return;
+        }
+        const number = projectData.scenes.length + 1;
+        const position = { ...act.position };
         const scene = { id: `scene-${Date.now().toString(36)}`, number, title: `New scene ${number}`, durationSec: 4, shot: "", visual: "", audio: "", notes: "", actId: act.id, position };
         projectData.scenes.push(scene);
         selectedActId = act.id;
