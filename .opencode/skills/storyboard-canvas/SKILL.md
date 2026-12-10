@@ -23,7 +23,7 @@ Use this skill when the user asks to create, revise, or review a Frameboard stor
 - Keep scene-specific details in the matching fields: `durationSec`, `shot`, `visual`, `audio`, and `notes`.
 - Use concise, filmable descriptions. Do not silently invent dialogue, runtime, or production requirements.
 - For a new scene, create a unique stable `id`, a sequential `number`, and a reasonable `position` that does not overlap existing cards.
-- When using the canvas, a node’s right-side `+` action inserts a scene immediately after that node; its upper-left `×` deletes the scene after confirmation. Update project JSON with the app’s **Save JSON** action to retain canvas edits.
+- When using the canvas, preserve the node-action semantics: the lime pill-shaped `+` sits to the right and inserts a scene after that node; the rose rounded-square `×` sits above-left and deletes after confirmation. Inserting renumbers later scenes and shifts overlapping nodes. Both controls support Enter/Space. Update project JSON with **Save JSON** to retain canvas edits.
 - For an image reference, use:
 
   ```json

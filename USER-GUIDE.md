@@ -20,7 +20,8 @@ You can also open `example-project.json` directly with **Open JSON**. No build s
 - Drag a scene card to arrange it; its position is saved in project JSON.
 - Drag empty canvas space to pan, scroll to zoom, or use the bottom-right controls.
 - Select a card to edit its title, order, duration, shot type, visuals, audio, and notes.
-- Each scene node has a lime pill-shaped **＋** action centered just to its right to insert a scene after it, and a rose rounded-square **×** action just above-left to delete it. Inserting renumbers later scenes and shifts overlapping nodes to make room; deleting asks for confirmation.
+- Each scene node has a lime pill-shaped **＋** action centered just to its right to insert a scene after it, and a rose rounded-square **×** action just above-left to delete it. The colors distinguish creation from the destructive action. Inserting renumbers later scenes and shifts overlapping nodes to make room; deleting asks for confirmation.
+- Both node actions are keyboard accessible: focus the control and press **Enter** or **Space**.
 - Add a scene image reference by entering an image URL or uploading an image. The reference appears on the scene card.
 - Uploaded images are embedded as data URIs in the project JSON (maximum 4 MB per image). URLs stay as URLs and require network access when viewed.
 - Add useful alt text and a caption so agents understand why the image is included.
