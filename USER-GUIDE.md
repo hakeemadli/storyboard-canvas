@@ -20,7 +20,7 @@ You can also open `example-project.json` directly with **Open JSON**. No build s
 - Drag a scene card to arrange it; its position is saved in project JSON.
 - Drag empty canvas space to pan, scroll to zoom, or use the bottom-right controls.
 - Select a card to edit its title, order, duration, shot type, visuals, audio, and notes.
-- Each scene node has a lime pill-shaped **＋** action centered just to its right to insert a scene after it, and a rose rounded-square **×** action just above-left to delete it. The colors distinguish creation from the destructive action. Inserting renumbers later scenes and shifts overlapping nodes to make room; deleting asks for confirmation.
+- Each scene node has a lime pill-shaped **＋** action centered just to its right to insert a scene after it, and a rose rounded-square **×** action just above-left to delete it. The colors distinguish creation from the destructive action. Inserting renumbers later scenes, updates their thumbnail colors to match the new numbers, and shifts overlapping nodes to make room; deleting asks for confirmation.
 - Both node actions are keyboard accessible: focus the control and press **Enter** or **Space**.
 - Use **＋ Act** to create an act frame. Act headers have a dedicated gap above their first scene, and frames have extra side padding. Drag a frame header or border to move the act and all its scenes together.
 - Click an act frame to make it the target for new scenes and expand its scene list in the project overview. Choose a scene in that list to open its editor.
