@@ -45,7 +45,7 @@
       "visual": "A hand turns an old brass radio dial. A pale moon appears in its glass reflection.",
       "audio": "A warm voice: “We found a way back.” Music starts with a single piano note.",
       "notes": "Keep the reflection readable; avoid showing a face.",
-      "position": { "x": 370, "y": 90 }
+      "position": { "x": 400, "y": 100 }
     },
     {
       "id": "scene-03",
@@ -57,7 +57,7 @@
       "visual": "A launch vehicle emerges from shadow, its surface catching the first amber light of dawn.",
       "audio": "Metal creak, then a restrained orchestral swell.",
       "notes": "Let the camera move reveal the scale of the vehicle.",
-      "position": { "x": 660, "y": 90 }
+      "position": { "x": 700, "y": 90 }
     },
     {
       "id": "scene-04",
@@ -69,7 +69,7 @@
       "visual": "The rocket rises through a cloud of dust. The tiny observatory remains in the foreground.",
       "audio": "Engines bloom into a deep roar; score opens up.",
       "notes": "Silhouette should stay legible against the dawn sky.",
-      "position": { "x": 950, "y": 90 }
+      "position": { "x": 1110, "y": 90 }
     },
     {
       "id": "scene-05",
@@ -81,7 +81,7 @@
       "visual": "Inside the capsule, a pilot watches the blue Earth shrink in the window.",
       "audio": "Engine noise falls away. A breath, then piano returns.",
       "notes": "Favor wonder over technical cockpit detail.",
-      "position": { "x": 1240, "y": 90 }
+      "position": { "x": 1400, "y": 90 }
     },
     {
       "id": "scene-06",
@@ -93,7 +93,7 @@
       "visual": "The moon fills frame. Title appears: MOONWARD. A small date line follows.",
       "audio": "Final orchestral note rings out, then silence.",
       "notes": "End card has a clear safe area for title and release date.",
-      "position": { "x": 1530, "y": 90 }
+      "position": { "x": 1690, "y": 90 }
     }
   ]
 }
