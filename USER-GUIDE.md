@@ -9,35 +9,37 @@ Frameboard is a lightweight storyboard canvas for video projects. The project is
 ## Start
 
 1. Open `index.html` in a modern browser while online (D3.js is loaded from jsDelivr).
-2. The Moonward example is built into the page and opens automatically.
-3. To work on a separate project, use **Open JSON** and choose its project file.
-4. Edits save automatically in this browser. Use **Save JSON** to download a portable backup or pass the project to another person.
+2. The Moonward example opens on first use; a project saved in this browser is restored on later visits.
+3. To work on a separate project, choose **File → Open JSON** and select its project file.
+4. Edits save automatically in this browser. Use **Export JSON** to download a portable backup or pass the project to another person.
 
-You can also open `example-project.json` directly with **Open JSON**. No build step or server is required.
+You can also open `example-project.json` directly through **File → Open JSON**. No build step or server is required.
 
-The **Saved on this device** indicator means the current project is stored in this browser’s local storage. Static hosting on Vercel or Cloudflare Pages does not require a database for this single-device workflow. Local saves are limited to the same browser and site address; clearing browser data, using private browsing, or switching devices can remove or hide them. Large embedded images can exceed browser storage limits, so keep a **Save JSON** backup for important work.
+The **Saved on this device** indicator means the current project is stored in this browser’s local storage. Static hosting on Vercel or Cloudflare Pages does not require a database for this single-device workflow. Local saves are limited to the same browser and site address; clearing browser data, using private browsing, or switching devices can remove or hide them. Large embedded images can exceed browser storage limits, so keep an **Export JSON** backup for important work.
 
 ## Canvas controls
 
 - Drag a scene card to arrange it; its position is saved in project JSON.
 - Drag empty canvas space to pan, scroll to zoom, or use the bottom-right controls.
+- Use the fixed **＋ Add act** canvas control to create an act, even after panning or zooming.
 - Select a card to edit its title, order, duration, shot type, visuals, audio, and notes.
 - Each scene node has an amber pill-shaped **＋** action centered just to its right to insert a scene after it, and a muted coral rounded-square **×** action just above-left to delete it. The colors distinguish creation from the destructive action. Inserting renumbers later scenes, updates their thumbnail colors to match the new numbers, and shifts overlapping nodes to make room; deleting asks for confirmation.
 - Both node actions are keyboard accessible: focus the control and press **Enter** or **Space**.
-- Use **＋ Act** to create an act frame. Act headers have a dedicated gap above their first scene, and frames have extra side padding. Drag a frame header or border to move the act and all its scenes together.
+- Act headers have a dedicated gap above their first scene, and frames have extra side padding. Drag a frame header or border to move the act and all its scenes together.
 - Click an act frame to make it the target for new scenes and expand its scene list in the project overview. Choose a scene in that list to open its editor.
-- Drag a scene card into another act frame to reassign it. Use the **+ Add scene** button at an act frame’s bottom-right corner to create a scene directly in that act.
+- Drag a scene card into another act frame to reassign it. Use the **+ Add scene** button at an act frame’s bottom-right corner to append a scene to that act. The between-card **＋** still inserts after its specific scene.
 - Rename or reorder acts in the project overview; each frame automatically encloses its member scenes and displays the act runtime. Reordering acts updates global scene numbering by act while preserving scene IDs and canvas positions.
 - Select a scene and change **Act / group** in the inspector to move it between acts. New scenes are added to the currently selected act; scenes inserted with a node’s **＋** stay in that node’s act.
 - Only empty acts can be deleted. Move all scenes to another act first; scene IDs and global scene order are preserved when changing membership.
 - Add a scene image reference by entering an image URL or uploading an image. The reference appears on the scene card.
 - Uploaded images are embedded as data URIs in the project JSON (maximum 4 MB per image). URLs stay as URLs and require network access when viewed.
 - Add useful alt text and a caption so agents understand why the image is included.
-- The top-bar **＋ Scene** creates a scene at the end. The inspector also includes a **Delete scene** action for the selected scene.
+- The inspector also includes a **Delete scene** action for the selected scene.
 - Select the project background (or close the scene editor) to edit project metadata.
 - Scene connectors follow scene number order. Scene start times and total runtime are calculated from durations.
 - Project **Format** controls the preview frame and scene-node size. `16:9` creates landscape preview frames; `9:16` creates portrait frames. Other ratio formats such as `1:1` and `4:3` are sized to that ratio too. Images are center-cropped to fill the frame, and node decorations resize with the frame; changing format preserves scene positions, and **Fit canvas** reframes the board.
-- **Save JSON** downloads the current version; edits are not written back to the source file automatically.
+- **Export JSON** downloads the current version; edits are not written back to the source file automatically.
+- **File** groups **Open JSON** and **Load example**. Replacing the current project asks whether to export a backup first, replace without exporting, or cancel.
 
 ## Project JSON, version 1
 
@@ -108,7 +110,7 @@ Give the agent `index.html`, this guide, and the project's JSON file. Ask it to 
 
 > Update `scene-03` to be a 5-second close-up. Keep the project schema, scene IDs, and act membership. Preserve image references unless I ask you to replace them. Return the complete valid JSON file.
 
-Open the returned file with **Open JSON**, review it on the canvas, and use **Save JSON** after any visual rearranging or in-app edits.
+Open the returned file with **File → Open JSON**, review it on the canvas, and use **Export JSON** after any visual rearranging or in-app edits.
 
 ## Portability notes
 

@@ -30,7 +30,7 @@ Use this skill when the user asks to create, revise, or review a Frameboard stor
 - For a new scene, create a unique stable `id`, a sequential `number`, a valid `actId`, and a reasonable `position` that does not overlap existing cards.
 - For a new act, create a unique ID and display title, append it to `acts`, and assign scenes to it only when requested. Keep at least one act; the app only permits deleting empty acts.
 - Reordering acts changes global scene numbers to follow act order while preserving scene IDs and canvas positions.
-- When using the canvas, preserve the node-action semantics: the amber pill-shaped `+` sits to the right and inserts a scene after that node; the muted coral rounded-square `×` sits above-left and deletes after confirmation. Inserting renumbers later scenes and shifts overlapping nodes. Both controls support Enter/Space. Edits autosave in the current browser; use **Save JSON** to export a portable backup.
+- When using the canvas, preserve the node-action semantics: the amber pill-shaped `+` sits to the right and inserts a scene after that node; the muted coral rounded-square `×` sits above-left and deletes after confirmation. Inserting renumbers later scenes and shifts overlapping nodes. Both controls support Enter/Space. Use the fixed canvas **＋ Add act** action to create an act and its bottom-right **+ Add scene** control to append within that act. Edits autosave in the current browser; use **Export JSON** to download a portable backup.
 - For an image reference, use:
 
   ```json

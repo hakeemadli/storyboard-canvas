@@ -24,20 +24,29 @@
     button:disabled { opacity: .45; cursor: not-allowed; }
     button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible,
     .act-frame:focus-visible, .act-add-scene:focus-visible, .node-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-    .topbar { height: 68px; display: flex; align-items: center; gap: 16px; padding: 0 24px; border-bottom: 1px solid #46524f; background: #202829; }
+    .topbar { height: 68px; display: flex; align-items: center; gap: 20px; padding: 0 24px; border-bottom: 1px solid #46524f; background: #202829; }
+    .identity { min-width: 0; flex: 1 1 auto; display: flex; align-items: center; gap: 16px; }
     .brand { font-weight: 800; letter-spacing: .035em; font-size: 16px; white-space: nowrap; }
     .brand span { color: var(--accent); }
-    .project-name { color: #d5d1c7; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-left: 1px solid #53605d; padding-left: 16px; }
-    .toolbar { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+    .project-name { min-width: 0; max-width: min(32vw, 400px); color: #d5d1c7; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-left: 1px solid #53605d; padding-left: 16px; }
+    .toolbar { flex: 0 0 auto; display: flex; gap: 8px; align-items: center; }
     .toolbar button { font-size: 12px; }
-    .toolbar #add-button { background: var(--accent); color: var(--accent-ink); border-color: #d6a653; font-weight: 800; }
-    .toolbar #add-button:hover { background: #f0ca88; border-color: #f5d9a8; }
-    #add-act-button { background: #2b4140; color: #c1d9d2; border-color: #59746e; font-weight: 700; }
+    .file-menu { position: relative; }
+    #file-menu-button { min-width: 76px; }
+    #file-menu-button span { color: var(--muted); margin-left: 4px; }
+    #file-menu[hidden] { display: none; }
+    #file-menu { position: absolute; z-index: 20; top: calc(100% + 8px); right: 0; width: 184px; padding: 5px; border: 1px solid #52615c; border-radius: 7px; background: #20292a; box-shadow: 0 12px 28px #0008; }
+    #file-menu [role="menuitem"] { display: block; width: 100%; border-color: transparent; text-align: left; border-radius: 4px; }
+    #file-menu [role="menuitem"]:hover, #file-menu [role="menuitem"]:focus-visible { background: #354342; }
+    .canvas-toolbar { position: absolute; z-index: 5; top: 16px; left: 16px; display: flex; align-items: center; gap: 12px; padding: 8px; border: 1px solid #465753; border-radius: 7px; background: #20292aeF; box-shadow: 0 4px 14px #0003; }
+    .canvas-title { padding: 0 5px; color: #e5e1d6; font-size: 13px; font-weight: 700; }
+    #add-act-button { min-height: 36px; background: #2b4140; color: #c1d9d2; border-color: #59746e; font-weight: 700; }
     #add-act-button:hover { background: #365451; border-color: #8cbab4; }
     .local-save-status { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; white-space: nowrap; }
     .save-dot { width: 7px; height: 7px; border-radius: 50%; background: #7faaa0; box-shadow: 0 0 0 3px #7faaa01c; }
     .local-save-status[data-state="saving"] .save-dot { background: var(--accent); }
     .local-save-status[data-state="error"] .save-dot { background: #df847b; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     #file-input { display: none; }
     .layout { height: calc(100vh - 68px); min-height: 540px; display: grid; grid-template-columns: minmax(0, 1fr) 330px; }
     .stage { min-width: 0; position: relative; overflow: hidden; background-color: #182021;
@@ -106,49 +115,70 @@
     .inspector-actions { display: flex; justify-content: space-between; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
     .status { color: var(--muted); font-size: 11px; min-height: 16px; margin-top: 12px; }
     .help { color: #a2ada6; font-size: 11px; line-height: 1.55; margin-top: 20px; }
+    #replace-dialog { width: min(480px, calc(100vw - 32px)); padding: 24px; border: 1px solid #596863; border-radius: 9px; background: #20292a; color: var(--text); box-shadow: 0 24px 80px #0009; }
+    #replace-dialog::backdrop { background: #071010b8; }
+    #replace-dialog h2 { margin: 0 0 10px; font-size: 19px; }
+    #replace-dialog p { margin: 0; color: #c0c7bd; font-size: 13px; line-height: 1.55; }
+    .dialog-mark { display: grid; place-items: center; width: 28px; height: 28px; margin-bottom: 14px; border: 1px solid #8d7151; border-radius: 50%; color: var(--accent); font-weight: 800; }
+    .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 22px; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
     }
     @media (max-width: 760px) {
       .topbar { padding: 0 12px; gap: 9px; }
+      .identity { gap: 9px; }
+      .project-name { max-width: 18vw; padding-left: 9px; font-size: 11px; }
       .toolbar { gap: 5px; }
       .toolbar button { padding: 7px; font-size: 11px; }
       .layout { grid-template-columns: 1fr; grid-template-rows: minmax(320px, 1fr) auto; height: auto; min-height: calc(100vh - 68px); }
       .stage { min-height: 48vh; }
       .inspector { border-left: 0; border-top: 1px solid var(--line); max-height: 46vh; }
-      .project-name { display: none; }
       .local-save-status .save-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     }
     @media (max-width: 480px) {
       .topbar { padding: 0 8px; gap: 6px; }
-      .brand { font-size: 15px; }
+      .identity { gap: 7px; }
+      .brand { font-size: 14px; }
+      .project-name { max-width: 16vw; padding-left: 7px; font-size: 10px; }
       .toolbar { gap: 3px; }
       .toolbar button { padding: 5px; font-size: 10px; }
     }
     @media (max-width: 360px) {
-      .topbar { height: auto; min-height: 64px; flex-wrap: wrap; padding: 8px; }
-      .toolbar { flex: 1 0 100%; width: 100%; margin-left: 0; justify-content: flex-end; }
+      .topbar { height: auto; min-height: 68px; flex-wrap: wrap; padding: 8px; }
+      .identity { flex: 1 0 100%; }
+      .project-name { flex: 1; max-width: none; }
+      .toolbar { flex: 1 0 100%; width: 100%; justify-content: flex-end; }
+      .canvas-toolbar { top: 8px; left: 8px; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">FRAME<span>BOARD</span></div>
-    <div class="project-name" id="project-name">Untitled storyboard</div>
-    <div class="toolbar">
-      <button id="open-button" title="Open a storyboard JSON file">Open JSON</button>
-      <button id="example-button" title="Load the bundled example">Example</button>
-      <button id="add-act-button" title="Create a new act">＋ Act</button>
-      <button id="add-button" class="primary">＋ Scene</button>
-      <span id="local-save-status" class="local-save-status" data-state="saving" role="status" aria-live="polite" title="Your project is stored only in this browser on this device">
+    <div class="identity">
+      <div class="brand">FRAME<span>BOARD</span></div>
+      <div class="project-name" id="project-name" aria-label="Project: Moonward — Launch Teaser" title="Moonward — Launch Teaser">Moonward — Launch Teaser</div>
+      <span id="local-save-status" class="local-save-status" data-state="saving" aria-live="off" title="Your project is stored only in this browser on this device">
         <span class="save-dot" aria-hidden="true"></span><span class="save-label">Saving here…</span>
       </span>
-      <button id="save-button" title="Download current project JSON">Save JSON</button>
+    </div>
+    <div class="toolbar">
+      <div class="file-menu">
+        <button id="file-menu-button" aria-haspopup="menu" aria-expanded="false" aria-controls="file-menu">File <span aria-hidden="true">▾</span></button>
+        <div id="file-menu" role="menu" aria-label="File commands" hidden>
+          <button id="open-button" role="menuitem" tabindex="-1" title="Open a storyboard JSON file">Open JSON…</button>
+          <button id="example-button" role="menuitem" tabindex="-1" title="Load the bundled example">Load example</button>
+        </div>
+      </div>
+      <button id="save-button" title="Download a portable copy of this project">Export JSON</button>
       <input id="file-input" type="file" accept=".json,application/json">
     </div>
   </header>
   <main class="layout">
     <section class="stage" aria-label="Storyboard canvas">
+      <div class="canvas-toolbar" role="toolbar" aria-label="Canvas actions">
+        <span class="canvas-title">Storyboard</span>
+        <button id="add-act-button" title="Create a new act">＋ Add act</button>
+      </div>
       <svg id="canvas" role="img" aria-label="Drag and arrange storyboard scenes">
         <defs>
           <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#59636a"></path></marker>
@@ -164,6 +194,17 @@
       <div id="status" class="status" aria-live="polite"></div>
     </aside>
   </main>
+  <dialog id="replace-dialog" aria-labelledby="replace-title" aria-describedby="replace-description">
+    <div class="dialog-mark" aria-hidden="true">!</div>
+    <h2 id="replace-title">Replace this storyboard?</h2>
+    <p id="replace-description">Opening a JSON file or loading the example replaces the project currently on the canvas. Export a portable copy first if you want to keep it.</p>
+    <div class="dialog-actions">
+      <button id="replace-cancel" autofocus>Cancel</button>
+      <button id="replace-now">Replace</button>
+      <button id="replace-export" class="primary">Export &amp; continue</button>
+    </div>
+  </dialog>
+  <div id="save-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <script id="example-data" type="application/json">
   {
     "schemaVersion": 1,
@@ -210,8 +251,76 @@
       let expandedActId = null;
       let zoomBehavior;
       let localSaveTimer = null;
+      let pendingReplacement = null;
+      let localSavedAnnounced = false;
+      let localSaveErrorAnnounced = false;
+      const fileMenuButton = document.querySelector("#file-menu-button");
+      const fileMenu = document.querySelector("#file-menu");
+      const replaceDialog = document.querySelector("#replace-dialog");
 
       function setStatus(message) { status.textContent = message; }
+      function updateProjectName() {
+        const title = projectData.project.title || "Untitled storyboard";
+        const name = document.querySelector("#project-name");
+        name.textContent = title;
+        name.title = title;
+        name.setAttribute("aria-label", `Project: ${title}`);
+      }
+      function fileMenuItems() { return [...fileMenu.querySelectorAll('[role="menuitem"]')]; }
+      function setFileMenuOpen(open, focusIndex = 0, restoreFocus = false) {
+        fileMenu.hidden = !open;
+        fileMenuButton.setAttribute("aria-expanded", String(open));
+        if (open) fileMenuItems()[focusIndex]?.focus();
+        else if (restoreFocus) fileMenuButton.focus();
+      }
+      function requestProjectReplacement(action) {
+        setFileMenuOpen(false);
+        pendingReplacement = action;
+        fileMenuButton.focus();
+        replaceDialog.showModal();
+      }
+      function finishProjectReplacement(exportFirst) {
+        const action = pendingReplacement;
+        pendingReplacement = null;
+        replaceDialog.close();
+        fileMenuButton.focus();
+        if (exportFirst) downloadJson();
+        action?.();
+      }
+      fileMenuButton.addEventListener("click", () => setFileMenuOpen(fileMenu.hidden));
+      fileMenuButton.addEventListener("keydown", event => {
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          setFileMenuOpen(true, event.key === "ArrowUp" ? fileMenuItems().length - 1 : 0);
+        }
+      });
+      fileMenu.addEventListener("keydown", event => {
+        const items = fileMenuItems();
+        const index = items.indexOf(document.activeElement);
+        if (event.key === "Escape") {
+          event.preventDefault();
+          setFileMenuOpen(false, 0, true);
+        } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          const direction = event.key === "ArrowDown" ? 1 : -1;
+          items[(index + direction + items.length) % items.length]?.focus();
+        } else if (event.key === "Home" || event.key === "End") {
+          event.preventDefault();
+          items[event.key === "Home" ? 0 : items.length - 1]?.focus();
+        } else if (event.key === "Tab") {
+          setFileMenuOpen(false);
+        }
+      });
+      document.addEventListener("pointerdown", event => {
+        if (!event.target.closest(".file-menu") && !fileMenu.hidden) setFileMenuOpen(false);
+      });
+      replaceDialog.addEventListener("close", () => {
+        pendingReplacement = null;
+        fileMenuButton.focus();
+      });
+      document.querySelector("#replace-cancel").addEventListener("click", () => replaceDialog.close());
+      document.querySelector("#replace-now").addEventListener("click", () => finishProjectReplacement(false));
+      document.querySelector("#replace-export").addEventListener("click", () => finishProjectReplacement(true));
       function canvasTransition(duration = 300) {
         return reduceMotion ? svg : svg.transition().duration(duration);
       }
@@ -219,6 +328,17 @@
         const indicator = document.querySelector("#local-save-status");
         indicator.dataset.state = state;
         indicator.querySelector(".save-label").textContent = message;
+        const announcer = document.querySelector("#save-announcer");
+        if (state === "saved") {
+          if (!localSavedAnnounced) {
+            announcer.textContent = message === "Restored from this device" ? "Project restored from this device." : "Project saved locally.";
+            localSavedAnnounced = true;
+          }
+          localSaveErrorAnnounced = false;
+        } else if (state === "error" && !localSaveErrorAnnounced) {
+          announcer.textContent = "Local save failed. Export JSON to keep a backup.";
+          localSaveErrorAnnounced = true;
+        }
       }
       function readLocalProject() {
         try {
@@ -238,7 +358,7 @@
             setLocalSaveStatus("saved", "Saved on this device");
           } catch (error) {
             setLocalSaveStatus("error", "Local save failed");
-            setStatus("Could not save in this browser. Use Save JSON to keep a copy.");
+            setStatus("Could not save in this browser. Use Export JSON to keep a copy.");
           }
         }, 250);
       }
@@ -323,7 +443,7 @@
       }
       function render() {
         updateCardSize();
-        document.querySelector("#project-name").textContent = projectData.project.title || "Untitled storyboard";
+        updateProjectName();
         renderActFrames();
         const ordered = [...projectData.scenes].sort((a, b) => a.number - b.number);
         const linkData = ordered.slice(0, -1).map((scene, i) => ({ from: scene, to: ordered[i + 1] }));
@@ -610,11 +730,16 @@
         selectedActId = projectData.scenes.find(scene => scene.id === id)?.actId || selectedActId;
         render();
       }
-      function addSceneAfter(sceneId) {
+      function addSceneAfter(sceneId, targetActId = null) {
         const currentIndex = projectData.scenes.findIndex(scene => scene.id === sceneId);
         if (currentIndex < 0) return;
         const current = projectData.scenes[currentIndex];
-        selectedActId = current.actId;
+        const actId = targetActId || current.actId;
+        if (current.actId !== actId) {
+          setStatus("Scene insertion target changed. Select the intended act and try again.");
+          return;
+        }
+        selectedActId = actId;
         const insertionX = current.position.x + CARD_W + 64;
         const horizontalStep = CARD_W + 64;
         projectData.scenes.slice(currentIndex + 1).forEach(scene => {
@@ -625,7 +750,7 @@
         const number = current.number + 1;
         const scene = {
           id: `scene-${Date.now().toString(36)}`, number, title: `New scene ${number}`,
-          durationSec: 4, shot: "", visual: "", audio: "", notes: "", actId: current.actId,
+          durationSec: 4, shot: "", visual: "", audio: "", notes: "", actId,
           position: { x: insertionX, y: current.position.y }
         };
         projectData.scenes.splice(currentIndex + 1, 0, scene);
@@ -733,7 +858,7 @@
             <div class="eyebrow">Acts · Add new scenes to ${escapeHtml(projectData.acts.find(act => act.id === selectedActId)?.title || projectData.acts[0].title)}</div>
             <div class="act-list">${actRows}</div>
             <div class="eyebrow">${projectData.scenes.length} scenes · ${fmtTime(totalDuration())} total</div>
-            <p class="help">Changes save in this browser automatically. Use <b>Save JSON</b> to make a portable backup or move the project to another device.</p>`;
+            <p class="help">Changes save in this browser automatically. Use <b>Export JSON</b> to make a portable backup or move the project to another device.</p>`;
           bindProjectFields();
           inspector.querySelectorAll(".act-title").forEach(input => input.addEventListener("change", () => {
             const act = projectData.acts.find(item => item.id === input.dataset.actId);
@@ -777,7 +902,6 @@
           render();
           const focused = inspector.querySelector(`#image-${key === "src" ? "src" : key}`);
           if (focused) { focused.focus(); focused.setSelectionRange?.(focused.value.length, focused.value.length); }
-          setStatus("Image reference updated. Save JSON to download.");
         };
         inspector.querySelector("#image-src").addEventListener("input", e => updateImage("src", e.target.value));
         inspector.querySelector("#image-alt").addEventListener("input", e => updateImage("alt", e.target.value));
@@ -789,7 +913,7 @@
           const reader = new FileReader();
           reader.onload = () => {
             scene.image = { src: String(reader.result), alt: scene.image?.alt || file.name, caption: scene.image?.caption || "" };
-            render(); selectScene(scene.id); setStatus(`Embedded ${file.name}. It is saved in this browser; use Save JSON for a backup.`);
+            render(); selectScene(scene.id); setStatus(`Embedded ${file.name}. It is saved in this browser; use Export JSON for a backup.`);
           };
           reader.onerror = () => setStatus("Could not read image file.");
           reader.readAsDataURL(file);
@@ -813,7 +937,6 @@
               focused.focus();
               if (start !== null && end !== null) focused.setSelectionRange?.(start, end);
             }
-            setStatus("Changes save in this browser automatically. Use Save JSON for a portable copy.");
           });
         });
         inspector.querySelector("#delete-scene").addEventListener("click", () => {
@@ -821,7 +944,7 @@
         });
       }
       function bindProjectFields() {
-        inspector.querySelector("#project-title").addEventListener("input", e => { projectData.project.title = e.target.value; document.querySelector("#project-name").textContent = e.target.value || "Untitled storyboard"; scheduleLocalSave(); });
+        inspector.querySelector("#project-title").addEventListener("input", e => { projectData.project.title = e.target.value; updateProjectName(); scheduleLocalSave(); });
         inspector.querySelector("#project-description").addEventListener("input", e => { projectData.project.description = e.target.value; scheduleLocalSave(); });
         inspector.querySelector("#project-format").addEventListener("change", e => {
           projectData.project.format = e.target.value;
@@ -836,7 +959,7 @@
         const members = projectData.scenes.filter(item => item.actId === act.id).sort((a, b) => a.number - b.number);
         const last = members[members.length - 1];
         if (last) {
-          addSceneAfter(last.id);
+          addSceneAfter(last.id, act.id);
           return;
         }
         const number = projectData.scenes.length + 1;
@@ -849,7 +972,6 @@
         fitCanvas();
         setStatus(`New scene added to ${act.title}.`);
       }
-      function addScene() { addSceneToAct(selectedActId); }
       function downloadJson() {
         const filename = `${(projectData.project.id || "storyboard").replace(/[^a-z0-9-_]+/gi, "-")}.json`;
         const blob = new Blob([JSON.stringify(projectData, null, 2) + "\n"], { type: "application/json" });
@@ -859,7 +981,9 @@
       function loadProject(data) {
         projectData = cleanProject(data); selectedActId = projectData.acts[0].id; ensurePositions(); selectedId = null; render(); fitCanvas(); setStatus("Project loaded.");
       }
-      document.querySelector("#open-button").addEventListener("click", () => document.querySelector("#file-input").click());
+      document.querySelector("#open-button").addEventListener("click", () => {
+        requestProjectReplacement(() => document.querySelector("#file-input").click());
+      });
       document.querySelector("#file-input").addEventListener("change", async event => {
         const file = event.target.files[0]; if (!file) return;
         try { loadProject(JSON.parse(await file.text())); }
@@ -867,9 +991,8 @@
         event.target.value = "";
       });
       document.querySelector("#example-button").addEventListener("click", () => {
-        loadProject(JSON.parse(document.querySelector("#example-data").textContent));
+        requestProjectReplacement(() => loadProject(JSON.parse(document.querySelector("#example-data").textContent)));
       });
-      document.querySelector("#add-button").addEventListener("click", addScene);
       document.querySelector("#add-act-button").addEventListener("click", addAct);
       document.querySelector("#save-button").addEventListener("click", downloadJson);
       function fitCanvas() {
