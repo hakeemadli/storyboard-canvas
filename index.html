@@ -48,7 +48,8 @@
     .card .meta { fill: #bbc3c8; font-size: 10px; }
     .card .time-pill { fill: #2c3337; }
     .card .time-text { fill: #dbe1e4; font-size: 9px; }
-    .act-frame { cursor: pointer; }
+    .act-frame { cursor: grab; }
+    .act-frame:active { cursor: grabbing; }
     .act-frame .act-bg { fill: #c6f36b; fill-opacity: .035; stroke-width: 1.5; stroke-dasharray: 8 6; }
     .act-frame.active .act-bg { fill-opacity: .075; stroke-width: 2.2; }
     .act-frame .act-title { font-size: 12px; font-weight: 800; letter-spacing: .08em; }
@@ -76,10 +77,15 @@
     .field textarea.tall { min-height: 108px; }
     .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .act-list { display: grid; gap: 8px; margin: 8px 0 16px; }
+    .act-manager-entry { border-bottom: 1px solid var(--line); padding-bottom: 8px; }
     .act-item { display: flex; align-items: end; gap: 8px; }
     .act-item .field { flex: 1; min-width: 0; margin: 4px 0; }
     .act-item button { padding: 8px; margin-bottom: 4px; font-size: 11px; }
     .act-order-actions { display: flex; gap: 4px; }
+    .act-scenes { margin-top: 2px; }
+    .act-scenes summary { color: #aeb7bc; font-size: 11px; cursor: pointer; padding: 5px 0; }
+    .act-scene-list { display: grid; gap: 5px; padding: 4px 0 2px 8px; }
+    .act-scene-link { display: flex; justify-content: space-between; gap: 8px; width: 100%; text-align: left; padding: 7px 8px; font-size: 11px; }
     .empty { color: var(--muted); font-size: 13px; line-height: 1.6; padding: 10px 0; }
     .inspector-actions { display: flex; justify-content: space-between; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
     .status { color: var(--muted); font-size: 11px; min-height: 16px; margin-top: 12px; }
@@ -175,6 +181,7 @@
       let projectData = cleanProject(JSON.parse(document.querySelector("#example-data").textContent));
       let selectedId = null;
       let selectedActId = projectData.acts[0].id;
+      let expandedActId = null;
       let zoomBehavior;
 
       function setStatus(message) { status.textContent = message; }
@@ -393,13 +400,13 @@
       function actBounds(act) {
         const members = projectData.scenes.filter(scene => scene.actId === act.id);
         if (!members.length) {
-          return { x: act.position.x - 18, y: act.position.y - 42, width: CARD_W + 64, height: CARD_H + 60, empty: true };
+          return { x: act.position.x - 18, y: act.position.y - 70, width: CARD_W + 64, height: CARD_H + 88, empty: true };
         }
         const minX = d3.min(members, scene => scene.position.x);
         const minY = d3.min(members, scene => scene.position.y);
         const maxX = d3.max(members, scene => scene.position.x + CARD_W);
         const maxY = d3.max(members, scene => scene.position.y + CARD_H);
-        return { x: minX - 18, y: minY - 42, width: maxX - minX + 36, height: maxY - minY + 60, empty: false, minX, minY, maxX, maxY };
+        return { x: minX - 18, y: minY - 70, width: maxX - minX + 36, height: maxY - minY + 88, empty: false, minX, minY, maxX, maxY };
       }
       function renderActFrames() {
         const acts = [...projectData.acts].sort((a, b) => a.order - b.order);
@@ -410,6 +417,7 @@
             event.stopPropagation();
             selectedId = null;
             selectedActId = act.id;
+            expandedActId = act.id;
             render();
             setStatus(`New scenes will be added to ${act.title}.`);
           })
@@ -418,6 +426,7 @@
               event.preventDefault();
               selectedId = null;
               selectedActId = act.id;
+              expandedActId = act.id;
               render();
               setStatus(`New scenes will be added to ${act.title}.`);
             }
@@ -425,7 +434,8 @@
         entered.append("rect").attr("class", "act-bg").attr("rx", 16);
         entered.append("text").attr("class", "act-title");
         entered.append("text").attr("class", "act-summary");
-        entered.merge(groups).order().classed("active", act => act.id === selectedActId).attr("aria-label", act => `Act ${act.order}: ${act.title}`).each(function(act) {
+        const merged = entered.merge(groups).order().classed("active", act => act.id === selectedActId).attr("aria-label", act => `Act ${act.order}: ${act.title}`);
+        merged.each(function(act) {
           const group = d3.select(this);
           const bounds = actBounds(act);
           const members = projectData.scenes.filter(scene => scene.actId === act.id);
@@ -435,13 +445,32 @@
             .attr("width", bounds.width).attr("height", bounds.height)
             .attr("stroke", act.color);
           group.select(".act-title")
-            .attr("x", bounds.x + 16).attr("y", bounds.y + 22)
+            .attr("x", bounds.x + 16).attr("y", bounds.y + 24)
             .attr("fill", act.color)
-            .text(`ACT ${String(act.order).padStart(2, "0")}  ·  ${act.title.toUpperCase()}`);
+            .text(`ACT ${String(act.order).padStart(2, "0")}  ·  ${truncate(act.title.toUpperCase(), Math.max(18, Math.floor((bounds.width - 32) / 7)))}`);
           group.select(".act-summary")
-            .attr("x", bounds.x + 16).attr("y", bounds.y + 37)
+            .attr("x", bounds.x + 16).attr("y", bounds.y + 43)
             .text(members.length ? `${members.length} scenes · ${fmtTime(duration)}` : "Empty act · assign scenes from the inspector");
         });
+        merged.call(d3.drag()
+          .on("start", function() { d3.select(this).classed("dragging", true); })
+          .on("drag", function(event, act) {
+            act.position.x += event.dx;
+            act.position.y += event.dy;
+            projectData.scenes.filter(scene => scene.actId === act.id).forEach(scene => {
+              scene.position.x += event.dx;
+              scene.position.y += event.dy;
+            });
+            cardsLayer.selectAll("g.card").filter(scene => scene.actId === act.id)
+              .attr("transform", scene => `translate(${scene.position.x},${scene.position.y})`);
+            renderActFrames();
+            renderLinks();
+          })
+          .on("end", function() {
+            d3.select(this).classed("dragging", false);
+            render();
+            setStatus("Act group moved.");
+          }));
       }
       function renderLinks() {
         const ordered = [...projectData.scenes].sort((a, b) => a.number - b.number);
@@ -564,17 +593,26 @@
         const scene = projectData.scenes.find(d => d.id === selectedId);
         if (!scene) {
           const actRows = [...projectData.acts].sort((a, b) => a.order - b.order).map(act => {
-            const members = projectData.scenes.filter(item => item.actId === act.id);
-            const count = members.length;
-            const runtime = members.reduce((total, item) => total + (Number(item.durationSec) || 0), 0);
-            return `<div class="act-item">
+          const members = projectData.scenes.filter(item => item.actId === act.id);
+          const count = members.length;
+          const runtime = members.reduce((total, item) => total + (Number(item.durationSec) || 0), 0);
+          const sceneRows = [...members].sort((a, b) => a.number - b.number).map(item =>
+            `<button class="act-scene-link" data-scene-id="${escapeHtml(item.id)}"><span>SCENE ${String(item.number).padStart(2, "0")} · ${escapeHtml(item.title)}</span><span>${item.durationSec}s</span></button>`
+          ).join("");
+          return `<div class="act-manager-entry">
+            <div class="act-item">
               <label class="field"><span>Act ${String(act.order).padStart(2, "0")} · ${count} scenes · ${fmtTime(runtime)}</span><input class="act-title" data-act-id="${escapeHtml(act.id)}" value="${escapeHtml(act.title)}"></label>
               <div class="act-order-actions">
                 <button class="move-act" data-act-id="${escapeHtml(act.id)}" data-direction="-1" ${act.order === 1 ? "disabled" : ""} aria-label="Move ${escapeHtml(act.title)} earlier" title="Move act earlier">↑</button>
                 <button class="move-act" data-act-id="${escapeHtml(act.id)}" data-direction="1" ${act.order === projectData.acts.length ? "disabled" : ""} aria-label="Move ${escapeHtml(act.title)} later" title="Move act later">↓</button>
-              <button class="danger delete-act" data-act-id="${escapeHtml(act.id)}" ${count || projectData.acts.length === 1 ? "disabled" : ""} title="${count ? "Move its scenes to another act first" : projectData.acts.length === 1 ? "A project needs at least one act" : "Delete empty act"}">Delete</button>
+                <button class="danger delete-act" data-act-id="${escapeHtml(act.id)}" ${count || projectData.acts.length === 1 ? "disabled" : ""} title="${count ? "Move its scenes to another act first" : projectData.acts.length === 1 ? "A project needs at least one act" : "Delete empty act"}">Delete</button>
               </div>
-            </div>`;
+            </div>
+            <details class="act-scenes" data-act-id="${escapeHtml(act.id)}" ${expandedActId === act.id ? "open" : ""}>
+              <summary>Scenes in this act (${count})</summary>
+              <div class="act-scene-list">${sceneRows || `<div class="empty">No scenes assigned yet.</div>`}</div>
+            </details>
+          </div>`;
           }).join("");
           inspector.innerHTML = `<div class="inspector-head"><div><div class="eyebrow">Project overview</div><h1>${escapeHtml(projectData.project.title)}</h1></div></div>
             <p class="empty">${escapeHtml(projectData.project.description || "Select a scene card to edit its storyboard details.")}</p>
@@ -597,6 +635,10 @@
           }));
           inspector.querySelectorAll(".delete-act").forEach(button => button.addEventListener("click", () => deleteAct(button.dataset.actId)));
           inspector.querySelectorAll(".move-act").forEach(button => button.addEventListener("click", () => moveAct(button.dataset.actId, Number(button.dataset.direction))));
+          inspector.querySelectorAll(".act-scenes").forEach(details => details.addEventListener("toggle", () => {
+            expandedActId = details.open ? details.dataset.actId : expandedActId === details.dataset.actId ? null : expandedActId;
+          }));
+          inspector.querySelectorAll(".act-scene-link").forEach(button => button.addEventListener("click", () => selectScene(button.dataset.sceneId)));
           return;
         }
         inspector.innerHTML = `<div class="inspector-head"><div><div class="eyebrow">Scene ${String(scene.number).padStart(2, "0")} · ${fmtTime(sceneStart(projectData.scenes.indexOf(scene)))}</div><h1>Edit scene</h1></div><button id="close-inspector" aria-label="Close scene editor">×</button></div>

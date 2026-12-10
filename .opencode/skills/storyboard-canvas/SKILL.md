@@ -24,7 +24,8 @@ Use this skill when the user asks to create, revise, or review a Frameboard stor
 - Keep scene-specific details in the matching fields: `durationSec`, `shot`, `visual`, `audio`, and `notes`.
 - Use concise, filmable descriptions. Do not silently invent dialogue, runtime, or production requirements.
 - Acts are flat groups identified by stable `acts[].id`; scenes point to them through `actId`. Preserve act IDs and membership unless asked to change them.
-- Clicking an act frame makes it the target for newly added scenes. Move existing scenes with the inspector’s `Act / group` selector.
+- Act headers have clear space above their first scene; dragging an act header or frame border moves all its member scenes together.
+- Clicking an act frame makes it the target for newly added scenes and expands its scene list in the project overview. Selecting a scene in that list opens its editor. Move individual scenes with the inspector’s `Act / group` selector.
 - For a new scene, create a unique stable `id`, a sequential `number`, a valid `actId`, and a reasonable `position` that does not overlap existing cards.
 - For a new act, create a unique ID and display title, append it to `acts`, and assign scenes to it only when requested. Keep at least one act; the app only permits deleting empty acts.
 - Reordering acts changes global scene numbers to follow act order while preserving scene IDs and canvas positions.
