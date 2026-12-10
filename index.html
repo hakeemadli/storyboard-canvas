@@ -27,6 +27,10 @@
     .project-name { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .toolbar { margin-left: auto; display: flex; gap: 8px; align-items: center; }
     .toolbar button { font-size: 12px; }
+    .toolbar #add-button { background: var(--accent); color: #18200f; border-color: #a5cb52; font-weight: 800; }
+    .toolbar #add-button:hover { background: #dcff9a; border-color: #f3ffd8; }
+    #add-act-button { background: #223444; color: #b6ddff; border-color: #496b85; font-weight: 700; }
+    #add-act-button:hover { background: #2e4a60; border-color: #86c9ff; }
     #file-input { display: none; }
     .layout { height: calc(100vh - 64px); min-height: 540px; display: grid; grid-template-columns: minmax(0, 1fr) 310px; }
     .stage { min-width: 0; position: relative; overflow: hidden; background-color: #111416;
@@ -52,8 +56,13 @@
     .act-frame:active { cursor: grabbing; }
     .act-frame .act-bg { fill: #c6f36b; fill-opacity: .035; stroke-width: 1.5; stroke-dasharray: 8 6; }
     .act-frame.active .act-bg { fill-opacity: .075; stroke-width: 2.2; }
+    .act-frame.drop-target .act-bg { fill-opacity: .12; stroke-width: 3; stroke-dasharray: none; }
     .act-frame .act-title { font-size: 12px; font-weight: 800; letter-spacing: .08em; }
     .act-frame .act-summary { fill: #8e999f; font-size: 10px; }
+    .act-add-scene { cursor: pointer; }
+    .act-add-scene rect { fill: var(--accent); stroke: #a5cb52; stroke-width: 1; }
+    .act-add-scene:hover rect, .act-add-scene:focus rect { fill: #dcff9a; stroke: #f3ffd8; }
+    .act-add-scene text { fill: #18200f; font-size: 11px; font-weight: 800; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
     .node-action { cursor: pointer; }
     .node-action.add-after rect { fill: var(--accent); stroke: #a5cb52; stroke-width: 1; }
     .node-action.add-after text { fill: #18200f; }
@@ -377,9 +386,25 @@
               }
               d3.select(this).attr("transform", `translate(${d.position.x},${d.position.y})`);
               renderLinks();
+              updateActDropTargets(d);
             })
             .on("end", function(event, d) {
               if (this.getAttribute("data-drag-moved") === "true") {
+                const destinationId = actsLayer.selectAll(".act-frame.drop-target").datum()?.id;
+                const destination = projectData.acts.find(act => act.id === destinationId);
+                if (destination && destination.id !== d.actId) {
+                  const previousAct = projectData.acts.find(act => act.id === d.actId);
+                  d.actId = destination.id;
+                  selectedActId = destination.id;
+                  expandedActId = destination.id;
+                  if (previousAct && !projectData.scenes.some(scene => scene !== d && scene.actId === previousAct.id)) {
+                    previousAct.position = { ...d.position };
+                  }
+                  render();
+                  setStatus(`Scene moved to ${destination.title}.`);
+                  return;
+                }
+                actsLayer.selectAll(".act-frame").classed("drop-target", false);
                 render();
                 setStatus("Canvas position updated.");
               } else {
@@ -400,13 +425,26 @@
       function actBounds(act) {
         const members = projectData.scenes.filter(scene => scene.actId === act.id);
         if (!members.length) {
-          return { x: act.position.x - 18, y: act.position.y - 70, width: CARD_W + 64, height: CARD_H + 88, empty: true };
+          return { x: act.position.x - 40, y: act.position.y - 74, width: CARD_W + 80, height: CARD_H + 122, empty: true };
         }
         const minX = d3.min(members, scene => scene.position.x);
         const minY = d3.min(members, scene => scene.position.y);
         const maxX = d3.max(members, scene => scene.position.x + CARD_W);
         const maxY = d3.max(members, scene => scene.position.y + CARD_H);
-        return { x: minX - 18, y: minY - 70, width: maxX - minX + 36, height: maxY - minY + 88, empty: false, minX, minY, maxX, maxY };
+        return { x: minX - 40, y: minY - 74, width: maxX - minX + 80, height: maxY - minY + 122, empty: false, minX, minY, maxX, maxY };
+      }
+      function updateActDropTargets(scene) {
+        const centerX = scene.position.x + CARD_W / 2;
+        const centerY = scene.position.y + CARD_H / 2;
+        let targetId = null;
+        for (const act of [...projectData.acts].filter(act => act.id !== scene.actId).sort((a, b) => b.order - a.order)) {
+          const box = actBounds(act);
+          if (centerX >= box.x && centerX <= box.x + box.width && centerY >= box.y && centerY <= box.y + box.height) {
+            targetId = act.id;
+            break;
+          }
+        }
+        actsLayer.selectAll(".act-frame").classed("drop-target", act => act.id === targetId);
       }
       function renderActFrames() {
         const acts = [...projectData.acts].sort((a, b) => a.order - b.order);
@@ -434,6 +472,21 @@
         entered.append("rect").attr("class", "act-bg").attr("rx", 16);
         entered.append("text").attr("class", "act-title");
         entered.append("text").attr("class", "act-summary");
+        const actAdd = entered.append("g").attr("class", "act-add-scene").attr("role", "button").attr("tabindex", 0);
+        actAdd.append("rect").attr("width", 88).attr("height", 26).attr("rx", 13);
+        actAdd.append("text").attr("x", 44).attr("y", 13).text("+ Add scene");
+        actAdd
+          .on("mousedown", event => { event.stopPropagation(); event.stopImmediatePropagation(); })
+          .on("click", (event, act) => {
+            event.stopPropagation();
+            addSceneToAct(act.id);
+          })
+          .on("keydown", (event, act) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            event.stopPropagation();
+            addSceneToAct(act.id);
+          });
         const merged = entered.merge(groups).order().classed("active", act => act.id === selectedActId).attr("aria-label", act => `Act ${act.order}: ${act.title}`);
         merged.each(function(act) {
           const group = d3.select(this);
@@ -451,6 +504,10 @@
           group.select(".act-summary")
             .attr("x", bounds.x + 16).attr("y", bounds.y + 43)
             .text(members.length ? `${members.length} scenes · ${fmtTime(duration)}` : "Empty act · assign scenes from the inspector");
+          group.select(".act-add-scene")
+            .attr("transform", `translate(${bounds.x + bounds.width - 104},${bounds.y + bounds.height - 40})`)
+            .attr("aria-label", `Add scene to ${act.title}`)
+            .attr("title", `Add scene to ${act.title}`);
         });
         merged.call(d3.drag()
           .on("start", function() { d3.select(this).classed("dragging", true); })
@@ -721,17 +778,23 @@
         });
         inspector.querySelector("#project-fps").addEventListener("input", e => projectData.project.frameRate = Number(e.target.value) || 24);
       }
-      function addScene() {
+      function addSceneToAct(actId) {
         const number = projectData.scenes.length + 1;
-        const act = projectData.acts.find(item => item.id === selectedActId) || projectData.acts[0];
+        const act = projectData.acts.find(item => item.id === actId) || projectData.acts[0];
         const members = projectData.scenes.filter(item => item.actId === act.id).sort((a, b) => a.number - b.number);
         const last = members[members.length - 1];
         const position = last
           ? { x: last.position.x + CARD_W + 64, y: last.position.y }
           : { ...act.position };
         const scene = { id: `scene-${Date.now().toString(36)}`, number, title: `New scene ${number}`, durationSec: 4, shot: "", visual: "", audio: "", notes: "", actId: act.id, position };
-        projectData.scenes.push(scene); selectedId = scene.id; render(); fitCanvas(); setStatus("New scene added.");
+        projectData.scenes.push(scene);
+        selectedActId = act.id;
+        selectedId = scene.id;
+        render();
+        fitCanvas();
+        setStatus(`New scene added to ${act.title}.`);
       }
+      function addScene() { addSceneToAct(selectedActId); }
       function downloadJson() {
         const filename = `${(projectData.project.id || "storyboard").replace(/[^a-z0-9-_]+/gi, "-")}.json`;
         const blob = new Blob([JSON.stringify(projectData, null, 2) + "\n"], { type: "application/json" });

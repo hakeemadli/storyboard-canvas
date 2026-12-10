@@ -22,8 +22,9 @@ You can also open `example-project.json` directly with **Open JSON**. No build s
 - Select a card to edit its title, order, duration, shot type, visuals, audio, and notes.
 - Each scene node has a lime pill-shaped **＋** action centered just to its right to insert a scene after it, and a rose rounded-square **×** action just above-left to delete it. The colors distinguish creation from the destructive action. Inserting renumbers later scenes and shifts overlapping nodes to make room; deleting asks for confirmation.
 - Both node actions are keyboard accessible: focus the control and press **Enter** or **Space**.
-- Use **＋ Act** to create an act frame. Act headers have a dedicated gap above their first scene; drag a frame header or border to move the act and all its scenes together.
+- Use **＋ Act** to create an act frame. Act headers have a dedicated gap above their first scene, and frames have extra side padding. Drag a frame header or border to move the act and all its scenes together.
 - Click an act frame to make it the target for new scenes and expand its scene list in the project overview. Choose a scene in that list to open its editor.
+- Drag a scene card into another act frame to reassign it. Use the **+ Add scene** button at an act frame’s bottom-right corner to create a scene directly in that act.
 - Rename or reorder acts in the project overview; each frame automatically encloses its member scenes and displays the act runtime. Reordering acts updates global scene numbering by act while preserving scene IDs and canvas positions.
 - Select a scene and change **Act / group** in the inspector to move it between acts. New scenes are added to the currently selected act; scenes inserted with a node’s **＋** stay in that node’s act.
 - Only empty acts can be deleted. Move all scenes to another act first; scene IDs and global scene order are preserved when changing membership.
