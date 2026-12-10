@@ -13,10 +13,15 @@
     "gap": 66,
     "previewRatio": "16:9"
   },
+  "acts": [
+    { "id": "act-01", "title": "I · The Call", "order": 1, "color": "#c6f36b" },
+    { "id": "act-02", "title": "II · The Journey", "order": 2, "color": "#86c9ff" }
+  ],
   "scenes": [
     {
       "id": "scene-01",
       "number": 1,
+      "actId": "act-01",
       "title": "A quiet signal",
       "durationSec": 4,
       "shot": "Wide establishing shot",
@@ -33,6 +38,7 @@
     {
       "id": "scene-02",
       "number": 2,
+      "actId": "act-01",
       "title": "The invitation",
       "durationSec": 5,
       "shot": "Close-up, slow push-in",
@@ -44,6 +50,7 @@
     {
       "id": "scene-03",
       "number": 3,
+      "actId": "act-01",
       "title": "First light",
       "durationSec": 6,
       "shot": "Low angle, tracking",
@@ -55,6 +62,7 @@
     {
       "id": "scene-04",
       "number": 4,
+      "actId": "act-02",
       "title": "Lift-off",
       "durationSec": 7,
       "shot": "Very wide, locked frame",
@@ -66,6 +74,7 @@
     {
       "id": "scene-05",
       "number": 5,
+      "actId": "act-02",
       "title": "A new horizon",
       "durationSec": 5,
       "shot": "Interior, over-shoulder",
@@ -77,6 +86,7 @@
     {
       "id": "scene-06",
       "number": 6,
+      "actId": "act-02",
       "title": "Moonward",
       "durationSec": 3,
       "shot": "Title card",

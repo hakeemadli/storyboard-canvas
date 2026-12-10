@@ -48,6 +48,11 @@
     .card .meta { fill: #bbc3c8; font-size: 10px; }
     .card .time-pill { fill: #2c3337; }
     .card .time-text { fill: #dbe1e4; font-size: 9px; }
+    .act-frame { cursor: pointer; }
+    .act-frame .act-bg { fill: #c6f36b; fill-opacity: .035; stroke-width: 1.5; stroke-dasharray: 8 6; }
+    .act-frame.active .act-bg { fill-opacity: .075; stroke-width: 2.2; }
+    .act-frame .act-title { font-size: 12px; font-weight: 800; letter-spacing: .08em; }
+    .act-frame .act-summary { fill: #8e999f; font-size: 10px; }
     .node-action { cursor: pointer; }
     .node-action.add-after rect { fill: var(--accent); stroke: #a5cb52; stroke-width: 1; }
     .node-action.add-after text { fill: #18200f; }
@@ -70,6 +75,11 @@
     .field textarea { min-height: 72px; resize: vertical; line-height: 1.45; }
     .field textarea.tall { min-height: 108px; }
     .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .act-list { display: grid; gap: 8px; margin: 8px 0 16px; }
+    .act-item { display: flex; align-items: end; gap: 8px; }
+    .act-item .field { flex: 1; min-width: 0; margin: 4px 0; }
+    .act-item button { padding: 8px; margin-bottom: 4px; font-size: 11px; }
+    .act-order-actions { display: flex; gap: 4px; }
     .empty { color: var(--muted); font-size: 13px; line-height: 1.6; padding: 10px 0; }
     .inspector-actions { display: flex; justify-content: space-between; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
     .status { color: var(--muted); font-size: 11px; min-height: 16px; margin-top: 12px; }
@@ -83,6 +93,16 @@
       .inspector { border-left: 0; border-top: 1px solid var(--line); max-height: 46vh; }
       .project-name { display: none; }
     }
+    @media (max-width: 480px) {
+      .topbar { padding: 0 8px; gap: 6px; }
+      .brand { font-size: 15px; }
+      .toolbar { gap: 3px; }
+      .toolbar button { padding: 5px; font-size: 10px; }
+    }
+    @media (max-width: 360px) {
+      .topbar { height: auto; min-height: 64px; flex-wrap: wrap; padding: 8px; }
+      .toolbar { flex: 1 0 100%; width: 100%; margin-left: 0; justify-content: flex-end; }
+    }
   </style>
 </head>
 <body>
@@ -92,6 +112,7 @@
     <div class="toolbar">
       <button id="open-button" title="Open a storyboard JSON file">Open JSON</button>
       <button id="example-button" title="Load the bundled example">Example</button>
+      <button id="add-act-button" title="Create a new act">＋ Act</button>
       <button id="add-button" class="primary">＋ Scene</button>
       <button id="save-button" title="Download current project JSON">Save JSON</button>
       <input id="file-input" type="file" accept=".json,application/json">
@@ -104,7 +125,7 @@
           <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#59636a"></path></marker>
           <clipPath id="thumb-clip"><rect x="1" y="1" width="224" height="126" rx="11"></rect></clipPath>
         </defs>
-        <g class="viewport"><g class="links"></g><g class="cards"></g></g>
+        <g class="viewport"><g class="act-frames"></g><g class="links"></g><g class="cards"></g></g>
       </svg>
       <div class="stage-hint">Drag cards to arrange · scroll to zoom · drag empty space to pan</div>
       <div class="zoom-controls"><button id="zoom-out" aria-label="Zoom out">−</button><button id="zoom-fit" aria-label="Fit canvas">⌂</button><button id="zoom-in" aria-label="Zoom in">＋</button></div>
@@ -125,13 +146,17 @@
       "description": "A 30-second teaser for a quiet journey to the moon."
     },
     "canvas": { "cardWidth": 226, "cardHeight": 226, "gap": 66, "previewRatio": "16:9" },
+    "acts": [
+      { "id": "act-01", "title": "I · The Call", "order": 1, "color": "#c6f36b" },
+      { "id": "act-02", "title": "II · The Journey", "order": 2, "color": "#86c9ff" }
+    ],
     "scenes": [
-      { "id": "scene-01", "number": 1, "title": "A quiet signal", "durationSec": 4, "shot": "Wide establishing shot", "visual": "A lone observatory sits beneath a deep blue night sky. One small window flickers on.", "image": { "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 300'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop stop-color='%23101d36'/%3E%3Cstop offset='1' stop-color='%23384c59'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='300' fill='url(%23s)'/%3E%3Ccircle cx='600' cy='86' r='42' fill='%23e2e4c9'/%3E%3Cpath d='M0 245 Q180 210 350 250 T800 230 V300 H0' fill='%23131920'/%3E%3Cpath d='M170 248v-54h78v54m-92 0h106m-65-54v-24h31v24' fill='%23222b31' stroke='%238d9e9d' stroke-width='4'/%3E%3Crect x='200' y='214' width='16' height='20' fill='%23f5c86a'/%3E%3C/svg%3E", "alt": "A small observatory beneath a pale moon in a deep blue night sky.", "caption": "Mood and lighting reference: cool night tones, one warm window." }, "audio": "Low wind. A soft radio static crackle begins.", "notes": "Hold the first image for a beat before the window lights.", "position": { "x": 80, "y": 90 } },
-      { "id": "scene-02", "number": 2, "title": "The invitation", "durationSec": 5, "shot": "Close-up, slow push-in", "visual": "A hand turns an old brass radio dial. A pale moon appears in its glass reflection.", "audio": "A warm voice: “We found a way back.” Music starts with a single piano note.", "notes": "Keep the reflection readable; avoid showing a face.", "position": { "x": 370, "y": 90 } },
-      { "id": "scene-03", "number": 3, "title": "First light", "durationSec": 6, "shot": "Low angle, tracking", "visual": "A launch vehicle emerges from shadow, its surface catching the first amber light of dawn.", "audio": "Metal creak, then a restrained orchestral swell.", "notes": "Let the camera move reveal the scale of the vehicle.", "position": { "x": 660, "y": 90 } },
-      { "id": "scene-04", "number": 4, "title": "Lift-off", "durationSec": 7, "shot": "Very wide, locked frame", "visual": "The rocket rises through a cloud of dust. The tiny observatory remains in the foreground.", "audio": "Engines bloom into a deep roar; score opens up.", "notes": "Silhouette should stay legible against the dawn sky.", "position": { "x": 950, "y": 90 } },
-      { "id": "scene-05", "number": 5, "title": "A new horizon", "durationSec": 5, "shot": "Interior, over-shoulder", "visual": "Inside the capsule, a pilot watches the blue Earth shrink in the window.", "audio": "Engine noise falls away. A breath, then piano returns.", "notes": "Favor wonder over technical cockpit detail.", "position": { "x": 1240, "y": 90 } },
-      { "id": "scene-06", "number": 6, "title": "Moonward", "durationSec": 3, "shot": "Title card", "visual": "The moon fills frame. Title appears: MOONWARD. A small date line follows.", "audio": "Final orchestral note rings out, then silence.", "notes": "End card has a clear safe area for title and release date.", "position": { "x": 1530, "y": 90 } }
+      { "id": "scene-01", "number": 1, "actId": "act-01", "title": "A quiet signal", "durationSec": 4, "shot": "Wide establishing shot", "visual": "A lone observatory sits beneath a deep blue night sky. One small window flickers on.", "image": { "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 300'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop stop-color='%23101d36'/%3E%3Cstop offset='1' stop-color='%23384c59'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='300' fill='url(%23s)'/%3E%3Ccircle cx='600' cy='86' r='42' fill='%23e2e4c9'/%3E%3Cpath d='M0 245 Q180 210 350 250 T800 230 V300 H0' fill='%23131920'/%3E%3Cpath d='M170 248v-54h78v54m-92 0h106m-65-54v-24h31v24' fill='%23222b31' stroke='%238d9e9d' stroke-width='4'/%3E%3Crect x='200' y='214' width='16' height='20' fill='%23f5c86a'/%3E%3C/svg%3E", "alt": "A small observatory beneath a pale moon in a deep blue night sky.", "caption": "Mood and lighting reference: cool night tones, one warm window." }, "audio": "Low wind. A soft radio static crackle begins.", "notes": "Hold the first image for a beat before the window lights.", "position": { "x": 80, "y": 90 } },
+      { "id": "scene-02", "number": 2, "actId": "act-01", "title": "The invitation", "durationSec": 5, "shot": "Close-up, slow push-in", "visual": "A hand turns an old brass radio dial. A pale moon appears in its glass reflection.", "audio": "A warm voice: “We found a way back.” Music starts with a single piano note.", "notes": "Keep the reflection readable; avoid showing a face.", "position": { "x": 370, "y": 90 } },
+      { "id": "scene-03", "number": 3, "actId": "act-01", "title": "First light", "durationSec": 6, "shot": "Low angle, tracking", "visual": "A launch vehicle emerges from shadow, its surface catching the first amber light of dawn.", "audio": "Metal creak, then a restrained orchestral swell.", "notes": "Let the camera move reveal the scale of the vehicle.", "position": { "x": 660, "y": 90 } },
+      { "id": "scene-04", "number": 4, "actId": "act-02", "title": "Lift-off", "durationSec": 7, "shot": "Very wide, locked frame", "visual": "The rocket rises through a cloud of dust. The tiny observatory remains in the foreground.", "audio": "Engines bloom into a deep roar; score opens up.", "notes": "Silhouette should stay legible against the dawn sky.", "position": { "x": 950, "y": 90 } },
+      { "id": "scene-05", "number": 5, "actId": "act-02", "title": "A new horizon", "durationSec": 5, "shot": "Interior, over-shoulder", "visual": "Inside the capsule, a pilot watches the blue Earth shrink in the window.", "audio": "Engine noise falls away. A breath, then piano returns.", "notes": "Favor wonder over technical cockpit detail.", "position": { "x": 1240, "y": 90 } },
+      { "id": "scene-06", "number": 6, "actId": "act-02", "title": "Moonward", "durationSec": 3, "shot": "Title card", "visual": "The moon fills frame. Title appears: MOONWARD. A small date line follows.", "audio": "Final orchestral note rings out, then silence.", "notes": "End card has a clear safe area for title and release date.", "position": { "x": 1530, "y": 90 } }
     ]
   }
   </script>
@@ -141,12 +166,15 @@
       let CARD_W = 226, CARD_H = 226, THUMB_H = 126;
       const svg = d3.select("#canvas");
       const viewport = svg.select(".viewport");
+      const actsLayer = svg.select(".act-frames");
       const cardsLayer = svg.select(".cards");
       const linksLayer = svg.select(".links");
       const inspector = document.querySelector("#inspector-content");
       const status = document.querySelector("#status");
-      let projectData = JSON.parse(document.querySelector("#example-data").textContent);
+      const ACT_COLORS = ["#c6f36b", "#86c9ff", "#ffbb72", "#d39bff", "#ff8c9a"];
+      let projectData = cleanProject(JSON.parse(document.querySelector("#example-data").textContent));
       let selectedId = null;
+      let selectedActId = projectData.acts[0].id;
       let zoomBehavior;
 
       function setStatus(message) { status.textContent = message; }
@@ -182,6 +210,25 @@
         copy.project = { id: "storyboard-project", title: "Untitled storyboard", format: "16:9", frameRate: 24, description: "", ...copy.project };
         copy.canvas = { gap: 66, ...(copy.canvas || {}) };
         const fallbackCardWidth = copy.project.format === "9:16" ? 190 : 226;
+        const rawActs = Array.isArray(copy.acts) && copy.acts.length
+          ? copy.acts
+          : [{ id: "act-01", title: "Act 1", order: 1, position: { x: 80, y: 90 } }];
+        const usedActIds = new Set();
+        copy.acts = rawActs.map((act, index) => {
+          const id = String(act.id || `act-${String(index + 1).padStart(2, "0")}`);
+          if (usedActIds.has(id)) throw new Error(`Duplicate act id: ${id}`);
+          usedActIds.add(id);
+          return {
+            id,
+            title: String(act.title || `Act ${index + 1}`),
+            order: index + 1,
+            color: /^#[0-9a-f]{6}$/i.test(String(act.color || "")) ? act.color : ACT_COLORS[index % ACT_COLORS.length],
+            position: act.position && Number.isFinite(Number(act.position.x)) && Number.isFinite(Number(act.position.y))
+              ? { x: Number(act.position.x), y: Number(act.position.y) }
+              : { x: 80 + index * (fallbackCardWidth + 180), y: 90 }
+          };
+        });
+        const fallbackActId = copy.acts[0].id;
         const used = new Set();
         copy.scenes = copy.scenes.map((scene, index) => {
           const id = String(scene.id || `scene-${String(index + 1).padStart(2, "0")}`);
@@ -191,10 +238,11 @@
             ? { src: String(scene.image.src || ""), alt: String(scene.image.alt || ""), caption: String(scene.image.caption || "") }
             : { src: "", alt: "", caption: "" };
           if (!validImageSource(image.src)) throw new Error(`Unsupported image source in ${id}; use an http(s) URL or image data URI.`);
+          const actId = usedActIds.has(String(scene.actId || "")) ? String(scene.actId) : fallbackActId;
           return {
             id, number: Number(scene.number) || index + 1, title: String(scene.title || `Scene ${index + 1}`),
             durationSec: Math.max(0, Number(scene.durationSec) || 0), shot: String(scene.shot || ""),
-            visual: String(scene.visual || ""), audio: String(scene.audio || ""), notes: String(scene.notes || ""),
+            visual: String(scene.visual || ""), audio: String(scene.audio || ""), notes: String(scene.notes || ""), actId,
             image,
             position: scene.position && Number.isFinite(Number(scene.position.x)) && Number.isFinite(Number(scene.position.y))
               ? { x: Number(scene.position.x), y: Number(scene.position.y) }
@@ -212,6 +260,7 @@
       function render() {
         updateCardSize();
         document.querySelector("#project-name").textContent = projectData.project.title || "Untitled storyboard";
+        renderActFrames();
         const ordered = [...projectData.scenes].sort((a, b) => a.number - b.number);
         const linkData = ordered.slice(0, -1).map((scene, i) => ({ from: scene, to: ordered[i + 1] }));
         linksLayer.selectAll("path").data(linkData, d => d.from.id).join("path")
@@ -341,6 +390,59 @@
         if (selectedId && !projectData.scenes.some(d => d.id === selectedId)) selectedId = null;
         renderInspector();
       }
+      function actBounds(act) {
+        const members = projectData.scenes.filter(scene => scene.actId === act.id);
+        if (!members.length) {
+          return { x: act.position.x - 18, y: act.position.y - 42, width: CARD_W + 64, height: CARD_H + 60, empty: true };
+        }
+        const minX = d3.min(members, scene => scene.position.x);
+        const minY = d3.min(members, scene => scene.position.y);
+        const maxX = d3.max(members, scene => scene.position.x + CARD_W);
+        const maxY = d3.max(members, scene => scene.position.y + CARD_H);
+        return { x: minX - 18, y: minY - 42, width: maxX - minX + 36, height: maxY - minY + 60, empty: false, minX, minY, maxX, maxY };
+      }
+      function renderActFrames() {
+        const acts = [...projectData.acts].sort((a, b) => a.order - b.order);
+        const groups = actsLayer.selectAll("g.act-frame").data(acts, act => act.id);
+        groups.exit().remove();
+        const entered = groups.enter().append("g").attr("class", "act-frame").attr("tabindex", 0).attr("role", "group")
+          .on("click", (event, act) => {
+            event.stopPropagation();
+            selectedId = null;
+            selectedActId = act.id;
+            render();
+            setStatus(`New scenes will be added to ${act.title}.`);
+          })
+          .on("keydown", (event, act) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              selectedId = null;
+              selectedActId = act.id;
+              render();
+              setStatus(`New scenes will be added to ${act.title}.`);
+            }
+          });
+        entered.append("rect").attr("class", "act-bg").attr("rx", 16);
+        entered.append("text").attr("class", "act-title");
+        entered.append("text").attr("class", "act-summary");
+        entered.merge(groups).order().classed("active", act => act.id === selectedActId).attr("aria-label", act => `Act ${act.order}: ${act.title}`).each(function(act) {
+          const group = d3.select(this);
+          const bounds = actBounds(act);
+          const members = projectData.scenes.filter(scene => scene.actId === act.id);
+          const duration = members.reduce((total, scene) => total + (Number(scene.durationSec) || 0), 0);
+          group.select(".act-bg")
+            .attr("x", bounds.x).attr("y", bounds.y)
+            .attr("width", bounds.width).attr("height", bounds.height)
+            .attr("stroke", act.color);
+          group.select(".act-title")
+            .attr("x", bounds.x + 16).attr("y", bounds.y + 22)
+            .attr("fill", act.color)
+            .text(`ACT ${String(act.order).padStart(2, "0")}  ·  ${act.title.toUpperCase()}`);
+          group.select(".act-summary")
+            .attr("x", bounds.x + 16).attr("y", bounds.y + 37)
+            .text(members.length ? `${members.length} scenes · ${fmtTime(duration)}` : "Empty act · assign scenes from the inspector");
+        });
+      }
       function renderLinks() {
         const ordered = [...projectData.scenes].sort((a, b) => a.number - b.number);
         linksLayer.selectAll("path").data(ordered.slice(0, -1).map((scene, i) => ({ from: scene, to: ordered[i + 1] })), d => d.from.id)
@@ -364,11 +466,16 @@
       function escapeHtml(value) {
         return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
       }
-      function selectScene(id) { selectedId = id; render(); }
+      function selectScene(id) {
+        selectedId = id;
+        selectedActId = projectData.scenes.find(scene => scene.id === id)?.actId || selectedActId;
+        render();
+      }
       function addSceneAfter(sceneId) {
         const currentIndex = projectData.scenes.findIndex(scene => scene.id === sceneId);
         if (currentIndex < 0) return;
         const current = projectData.scenes[currentIndex];
+        selectedActId = current.actId;
         const insertionX = current.position.x + CARD_W + 64;
         const horizontalStep = CARD_W + 64;
         projectData.scenes.slice(currentIndex + 1).forEach(scene => {
@@ -379,7 +486,7 @@
         const number = current.number + 1;
         const scene = {
           id: `scene-${Date.now().toString(36)}`, number, title: `New scene ${number}`,
-          durationSec: 4, shot: "", visual: "", audio: "", notes: "",
+          durationSec: 4, shot: "", visual: "", audio: "", notes: "", actId: current.actId,
           position: { x: insertionX, y: current.position.y }
         };
         projectData.scenes.splice(currentIndex + 1, 0, scene);
@@ -391,30 +498,112 @@
       }
       function deleteScene(scene) {
         if (!confirm(`Delete “${scene.title}”?`)) return;
+        const act = projectData.acts.find(item => item.id === scene.actId);
         projectData.scenes = projectData.scenes.filter(item => item.id !== scene.id);
         projectData.scenes.forEach((item, index) => item.number = index + 1);
+        if (act && !projectData.scenes.some(item => item.actId === act.id)) act.position = { ...scene.position };
         selectedId = null;
         render();
         fitCanvas();
         setStatus("Scene deleted.");
       }
+      function addAct() {
+        const order = projectData.acts.length + 1;
+        const maxRight = projectData.scenes.length
+          ? d3.max(projectData.scenes, scene => scene.position.x + CARD_W)
+          : d3.max(projectData.acts, act => act.position.x + CARD_W + 46);
+        const y = projectData.scenes.length ? d3.min(projectData.scenes, scene => scene.position.y) : 90;
+        const act = {
+          id: `act-${Date.now().toString(36)}`,
+          title: `Act ${order}`,
+          order,
+          color: ACT_COLORS[(order - 1) % ACT_COLORS.length],
+          position: { x: maxRight + 150, y }
+        };
+        projectData.acts.push(act);
+        selectedActId = act.id;
+        selectedId = null;
+        render();
+        fitCanvas();
+        setStatus(`${act.title} created. New scenes will be added to this act.`);
+      }
+      function deleteAct(actId) {
+        const act = projectData.acts.find(item => item.id === actId);
+        if (!act) return;
+        if (projectData.scenes.some(scene => scene.actId === act.id)) {
+          setStatus("Move this act’s scenes to another act before deleting it.");
+          return;
+        }
+        if (projectData.acts.length === 1) {
+          setStatus("A project must keep at least one act.");
+          return;
+        }
+        if (!confirm(`Delete empty act “${act.title}”?`)) return;
+        projectData.acts = projectData.acts.filter(item => item.id !== act.id);
+        projectData.acts.forEach((item, index) => item.order = index + 1);
+        if (selectedActId === act.id) selectedActId = projectData.acts[0].id;
+        render();
+        fitCanvas();
+        setStatus("Empty act deleted.");
+      }
+      function moveAct(actId, direction) {
+        const acts = [...projectData.acts].sort((a, b) => a.order - b.order);
+        const index = acts.findIndex(act => act.id === actId);
+        const target = index + direction;
+        if (index < 0 || target < 0 || target >= acts.length) return;
+        [acts[index], acts[target]] = [acts[target], acts[index]];
+        acts.forEach((act, order) => act.order = order + 1);
+        projectData.acts = acts;
+        const sceneOrder = [...projectData.scenes].sort((a, b) => a.number - b.number);
+        projectData.scenes = acts.flatMap(act => sceneOrder.filter(scene => scene.actId === act.id));
+        projectData.scenes.forEach((scene, order) => scene.number = order + 1);
+        render();
+        setStatus("Act order updated.");
+      }
       function renderInspector() {
         const scene = projectData.scenes.find(d => d.id === selectedId);
         if (!scene) {
+          const actRows = [...projectData.acts].sort((a, b) => a.order - b.order).map(act => {
+            const members = projectData.scenes.filter(item => item.actId === act.id);
+            const count = members.length;
+            const runtime = members.reduce((total, item) => total + (Number(item.durationSec) || 0), 0);
+            return `<div class="act-item">
+              <label class="field"><span>Act ${String(act.order).padStart(2, "0")} · ${count} scenes · ${fmtTime(runtime)}</span><input class="act-title" data-act-id="${escapeHtml(act.id)}" value="${escapeHtml(act.title)}"></label>
+              <div class="act-order-actions">
+                <button class="move-act" data-act-id="${escapeHtml(act.id)}" data-direction="-1" ${act.order === 1 ? "disabled" : ""} aria-label="Move ${escapeHtml(act.title)} earlier" title="Move act earlier">↑</button>
+                <button class="move-act" data-act-id="${escapeHtml(act.id)}" data-direction="1" ${act.order === projectData.acts.length ? "disabled" : ""} aria-label="Move ${escapeHtml(act.title)} later" title="Move act later">↓</button>
+              <button class="danger delete-act" data-act-id="${escapeHtml(act.id)}" ${count || projectData.acts.length === 1 ? "disabled" : ""} title="${count ? "Move its scenes to another act first" : projectData.acts.length === 1 ? "A project needs at least one act" : "Delete empty act"}">Delete</button>
+              </div>
+            </div>`;
+          }).join("");
           inspector.innerHTML = `<div class="inspector-head"><div><div class="eyebrow">Project overview</div><h1>${escapeHtml(projectData.project.title)}</h1></div></div>
             <p class="empty">${escapeHtml(projectData.project.description || "Select a scene card to edit its storyboard details.")}</p>
             <div class="field-row"><label class="field"><span>Format</span><select id="project-format">${["16:9", "9:16", "1:1", "4:3", "Custom"].map(v => `<option${projectData.project.format === v ? " selected" : ""}>${v}</option>`).join("")}</select></label>
             <label class="field"><span>Frame rate</span><input id="project-fps" type="number" min="1" max="240" value="${escapeHtml(projectData.project.frameRate)}"></label></div>
             <label class="field"><span>Project title</span><input id="project-title" value="${escapeHtml(projectData.project.title)}"></label>
             <label class="field"><span>Project description</span><textarea id="project-description">${escapeHtml(projectData.project.description)}</textarea></label>
+            <div class="eyebrow">Acts · Add new scenes to ${escapeHtml(projectData.acts.find(act => act.id === selectedActId)?.title || projectData.acts[0].title)}</div>
+            <div class="act-list">${actRows}</div>
             <div class="eyebrow">${projectData.scenes.length} scenes · ${fmtTime(totalDuration())} total</div>
             <p class="help">Project data is stored in a portable JSON file. Use <b>Save JSON</b> to download the latest version, or open a project from another agent session.</p>`;
-          bindProjectFields(); return;
+          bindProjectFields();
+          inspector.querySelectorAll(".act-title").forEach(input => input.addEventListener("change", () => {
+            const act = projectData.acts.find(item => item.id === input.dataset.actId);
+            if (!act) return;
+            act.title = input.value.trim() || `Act ${act.order}`;
+            render();
+            fitCanvas();
+            setStatus("Act renamed.");
+          }));
+          inspector.querySelectorAll(".delete-act").forEach(button => button.addEventListener("click", () => deleteAct(button.dataset.actId)));
+          inspector.querySelectorAll(".move-act").forEach(button => button.addEventListener("click", () => moveAct(button.dataset.actId, Number(button.dataset.direction))));
+          return;
         }
         inspector.innerHTML = `<div class="inspector-head"><div><div class="eyebrow">Scene ${String(scene.number).padStart(2, "0")} · ${fmtTime(sceneStart(projectData.scenes.indexOf(scene)))}</div><h1>Edit scene</h1></div><button id="close-inspector" aria-label="Close scene editor">×</button></div>
           <label class="field"><span>Scene title</span><input data-key="title" value="${escapeHtml(scene.title)}"></label>
           <div class="field-row"><label class="field"><span>Number</span><input data-key="number" type="number" min="1" value="${escapeHtml(scene.number)}"></label>
           <label class="field"><span>Duration (sec)</span><input data-key="durationSec" type="number" min="0" step="0.5" value="${escapeHtml(scene.durationSec)}"></label></div>
+          <label class="field"><span>Act / group</span><select data-key="actId">${[...projectData.acts].sort((a, b) => a.order - b.order).map(act => `<option value="${escapeHtml(act.id)}"${scene.actId === act.id ? " selected" : ""}>Act ${String(act.order).padStart(2, "0")} · ${escapeHtml(act.title)}</option>`).join("")}</select></label>
           <label class="field"><span>Shot type</span><input data-key="shot" value="${escapeHtml(scene.shot)}" placeholder="e.g. Wide, slow push-in"></label>
           <label class="field"><span>Visual / action</span><textarea class="tall" data-key="visual" placeholder="What do we see?">${escapeHtml(scene.visual)}</textarea></label>
           <div class="eyebrow" style="margin-top:20px">Image reference</div>
@@ -457,8 +646,16 @@
           input.addEventListener("input", () => {
             const key = input.dataset.key;
             const start = input.selectionStart, end = input.selectionEnd;
-            scene[key] = key === "number" || key === "durationSec" ? Math.max(0, Number(input.value) || 0) : input.value;
+            if (key === "actId") {
+              const previousAct = projectData.acts.find(act => act.id === scene.actId);
+              scene.actId = input.value;
+              selectedActId = scene.actId;
+              if (previousAct && !projectData.scenes.some(item => item.id !== scene.id && item.actId === previousAct.id)) {
+                previousAct.position = { ...scene.position };
+              }
+            } else scene[key] = key === "number" || key === "durationSec" ? Math.max(0, Number(input.value) || 0) : input.value;
             render();
+            if (key === "actId") fitCanvas();
             const focused = inspector.querySelector(`[data-key="${key}"]`);
             if (focused) {
               focused.focus();
@@ -484,7 +681,13 @@
       }
       function addScene() {
         const number = projectData.scenes.length + 1;
-        const scene = { id: `scene-${Date.now().toString(36)}`, number, title: `New scene ${number}`, durationSec: 4, shot: "", visual: "", audio: "", notes: "", position: { x: 80 + (number - 1) * (CARD_W + 64), y: 90 } };
+        const act = projectData.acts.find(item => item.id === selectedActId) || projectData.acts[0];
+        const members = projectData.scenes.filter(item => item.actId === act.id).sort((a, b) => a.number - b.number);
+        const last = members[members.length - 1];
+        const position = last
+          ? { x: last.position.x + CARD_W + 64, y: last.position.y }
+          : { ...act.position };
+        const scene = { id: `scene-${Date.now().toString(36)}`, number, title: `New scene ${number}`, durationSec: 4, shot: "", visual: "", audio: "", notes: "", actId: act.id, position };
         projectData.scenes.push(scene); selectedId = scene.id; render(); fitCanvas(); setStatus("New scene added.");
       }
       function downloadJson() {
@@ -494,7 +697,7 @@
         URL.revokeObjectURL(link.href); setStatus(`Downloaded ${filename}`);
       }
       function loadProject(data) {
-        projectData = cleanProject(data); ensurePositions(); selectedId = null; render(); fitCanvas(); setStatus("Project loaded.");
+        projectData = cleanProject(data); selectedActId = projectData.acts[0].id; ensurePositions(); selectedId = null; render(); fitCanvas(); setStatus("Project loaded.");
       }
       document.querySelector("#open-button").addEventListener("click", () => document.querySelector("#file-input").click());
       document.querySelector("#file-input").addEventListener("change", async event => {
@@ -507,12 +710,15 @@
         loadProject(JSON.parse(document.querySelector("#example-data").textContent));
       });
       document.querySelector("#add-button").addEventListener("click", addScene);
+      document.querySelector("#add-act-button").addEventListener("click", addAct);
       document.querySelector("#save-button").addEventListener("click", downloadJson);
       function fitCanvas() {
-        if (!projectData.scenes.length) { svg.transition().duration(250).call(zoomBehavior.transform, d3.zoomIdentity); return; }
+        if (!projectData.acts.length) { svg.transition().duration(250).call(zoomBehavior.transform, d3.zoomIdentity); return; }
         const w = svg.node().clientWidth, h = svg.node().clientHeight;
-        const minX = d3.min(projectData.scenes, d => d.position.x - 22), minY = d3.min(projectData.scenes, d => d.position.y - 18);
-        const maxX = d3.max(projectData.scenes, d => d.position.x + CARD_W + 46), maxY = d3.max(projectData.scenes, d => d.position.y + CARD_H);
+        const bounds = projectData.acts.map(act => actBounds(act));
+        const minX = d3.min(bounds, box => box.x - 3), minY = d3.min(bounds, box => box.y);
+        const maxX = d3.max(bounds, box => box.x + box.width + (box.empty ? 0 : 28));
+        const maxY = d3.max(bounds, box => box.y + box.height);
         const scale = Math.min(1, (w - 90) / (maxX - minX), (h - 100) / (maxY - minY));
         const tx = (w - (maxX + minX) * scale) / 2, ty = (h - (maxY + minY) * scale) / 2;
         svg.transition().duration(300).call(zoomBehavior.transform, d3.zoomIdentity.translate(tx, ty).scale(Math.max(.2, scale)));

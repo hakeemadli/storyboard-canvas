@@ -2,9 +2,9 @@
 
 Frameboard is a lightweight storyboard canvas for video projects. The project is ordinary, readable JSON, so it can move between folders, computers, and agent sessions without a database or account.
 
-![Frameboard storyboard canvas showing scene nodes, image reference, and project inspector](assets/frameboard-canvas.png)
+![Frameboard storyboard canvas showing act frames, grouped scene nodes, an image reference, and the project inspector](assets/frameboard-canvas.png)
 
-*Example board shown in landscape format. The lime **＋** pill sits to the right of a node; the rose **×** rounded-square sits above-left.*
+*Example board shown in landscape format with two acts. The lime **＋** pill sits to the right of a node; the rose **×** rounded-square sits above-left.*
 
 ## Start
 
@@ -22,6 +22,9 @@ You can also open `example-project.json` directly with **Open JSON**. No build s
 - Select a card to edit its title, order, duration, shot type, visuals, audio, and notes.
 - Each scene node has a lime pill-shaped **＋** action centered just to its right to insert a scene after it, and a rose rounded-square **×** action just above-left to delete it. The colors distinguish creation from the destructive action. Inserting renumbers later scenes and shifts overlapping nodes to make room; deleting asks for confirmation.
 - Both node actions are keyboard accessible: focus the control and press **Enter** or **Space**.
+- Use **＋ Act** to create an act frame. Click a frame to make it the target for new scenes. Rename or reorder acts in the project overview; each frame automatically encloses its member scenes and displays the act runtime. Reordering acts updates global scene numbering by act while preserving scene IDs and canvas positions.
+- Select a scene and change **Act / group** in the inspector to move it between acts. New scenes are added to the currently selected act; scenes inserted with a node’s **＋** stay in that node’s act.
+- Only empty acts can be deleted. Move all scenes to another act first; scene IDs and global scene order are preserved when changing membership.
 - Add a scene image reference by entering an image URL or uploading an image. The reference appears on the scene card.
 - Uploaded images are embedded as data URIs in the project JSON (maximum 4 MB per image). URLs stay as URLs and require network access when viewed.
 - Add useful alt text and a caption so agents understand why the image is included.
@@ -51,10 +54,14 @@ The minimum useful project has a `project` object and a `scenes` array:
     "gap": 66,
     "previewRatio": "16:9"
   },
+  "acts": [
+    { "id": "act-01", "title": "Act 1", "order": 1, "color": "#c6f36b" }
+  ],
   "scenes": [
     {
       "id": "scene-01",
       "number": 1,
+      "actId": "act-01",
       "title": "Opening image",
       "durationSec": 4,
       "shot": "Wide establishing shot",
@@ -77,14 +84,16 @@ The minimum useful project has a `project` object and a `scenes` array:
 - `schemaVersion`: currently `1`.
 - `project`: project identity and delivery metadata. `id` is used to name downloaded files.
 - `canvas`: card sizing metadata, included for portability. `previewRatio` follows the project format; card dimensions are updated by the app to match the selected frame ratio.
+- `acts`: a flat list of groups with unique `id`, display `title`, visual `order`, optional hex `color`, and a `position` used while an act is empty. Frames with scenes are sized automatically around their cards.
 - `scenes`: an ordered list; `number` determines sequence and connector order.
+- Scene `actId`: references an act ID. If missing or unknown, the app assigns the scene to the first act. Projects without an `acts` array load into a default “Act 1.”
 - Scene `id`: unique, stable identifier. Keep it unchanged when revising a scene.
 - `durationSec`: planned screen duration in seconds; decimals are allowed.
 - `shot`, `visual`, `audio`, `notes`: plain text, with no special markup required.
 - `image` (optional): `src` is an image URL or an embedded `data:` URI; `alt` describes the image; `caption` explains its intent. For uploaded images the app embeds bytes into JSON, making that one file portable across sessions.
 - `position`: card location in canvas coordinates. If omitted, the app lays cards out in a row; set positions explicitly to choose a custom layout.
 
-When changing `project.format` in JSON, the app recalculates node and preview dimensions when the file is loaded. Keep the existing positions unless you intend to rearrange the storyboard.
+When changing `project.format` in JSON, the app recalculates node and preview dimensions when the file is loaded. Keep the existing positions unless you intend to rearrange the storyboard. Act frames are derived from member-scene positions; only empty acts use the saved `position`.
 
 The app fills in missing common fields when loading a project and rejects missing `project`/`scenes` or duplicate scene IDs. Keep JSON valid (double-quoted keys and strings, no trailing commas).
 
@@ -92,7 +101,7 @@ The app fills in missing common fields when loading a project and rejects missin
 
 Give the agent `index.html`, this guide, and the project's JSON file. Ask it to edit the JSON while preserving the schema and stable scene IDs. For example:
 
-> Update `scene-03` to be a 5-second close-up. Keep the project schema and all scene IDs. Preserve image references unless I ask you to replace them. Return the complete valid JSON file.
+> Update `scene-03` to be a 5-second close-up. Keep the project schema, scene IDs, and act membership. Preserve image references unless I ask you to replace them. Return the complete valid JSON file.
 
 Open the returned file with **Open JSON**, review it on the canvas, and use **Save JSON** after any visual rearranging or in-app edits.
 
